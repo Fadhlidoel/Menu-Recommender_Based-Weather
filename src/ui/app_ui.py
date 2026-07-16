@@ -3,6 +3,8 @@ import sys
 import ctypes
 import datetime
 import threading
+import io
+import fitz  # PyMuPDF for SVG support
 import customtkinter as ctk
 from PIL import Image
 from dotenv import load_dotenv
@@ -14,6 +16,42 @@ from src.recommender.recommender import get_coffee_recommendations
 
 # Load env variables
 load_dotenv()
+
+def load_image(file_path):
+    """Loads an image. If it is an SVG file, rasterizes it using PyMuPDF (fitz) at high resolution."""
+    if file_path.lower().endswith('.svg'):
+        doc = fitz.open(file_path)
+        page = doc.load_page(0)
+        # Render at 4x zoom for crispness
+        zoom = 4
+        mat = fitz.Matrix(zoom, zoom)
+        pix = page.get_pixmap(matrix=mat)
+        img_data = pix.tobytes("png")
+        return Image.open(io.BytesIO(img_data))
+    else:
+        return Image.open(file_path)
+
+def crop_to_aspect_ratio(image, aspect_ratio=0.8):
+    """
+    Crops a PIL Image to a target aspect ratio (width / height) centered.
+    This prevents the image from being stretched or distorted when resized.
+    """
+    img_w, img_h = image.size
+    target_aspect = aspect_ratio
+    current_aspect = img_w / img_h
+    
+    if current_aspect > target_aspect:
+        # Image is wider than target aspect (e.g. 4:3)
+        new_w = int(img_h * target_aspect)
+        left = (img_w - new_w) // 2
+        right = left + new_w
+        return image.crop((left, 0, right, img_h))
+    else:
+        # Image is taller than target aspect (e.g. 1:1)
+        new_h = int(img_w / target_aspect)
+        top = (img_h - new_h) // 2
+        bottom = top + new_h
+        return image.crop((0, top, img_w, bottom))
 
 # Constants for design
 COLOR_WHITE_MILK = "#EFEBE0"
@@ -91,9 +129,9 @@ class CoffeeRecommenderApp(ctk.CTk):
         self.topbar.place(x=0, y=0)
         
         # Location Icon
-        loc_icon_path = os.path.join("assets", "icons", "Location-icon.png")
+        loc_icon_path = os.path.join("assets", "icons", "Location-icon.svg")
         if os.path.exists(loc_icon_path):
-            img_pil = Image.open(loc_icon_path)
+            img_pil = load_image(loc_icon_path)
             ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(18, 25))
             self.loc_icon_label = ctk.CTkLabel(self.topbar, image=ctk_icon, text="")
             self.loc_icon_label.place(x=20, y=36)
@@ -130,10 +168,10 @@ class CoffeeRecommenderApp(ctk.CTk):
         self.time_label.place(x=1342, y=49, anchor="ne")
         
         # Refresh Button (Milk White Frame, height 58, width 58, corner_radius=0)
-        refresh_icon_path = os.path.join("assets", "icons", "refresh-icon.png")
+        refresh_icon_path = os.path.join("assets", "icons", "refresh-icon.svg")
         refresh_image = None
         if os.path.exists(refresh_icon_path):
-            img_pil = Image.open(refresh_icon_path)
+            img_pil = load_image(refresh_icon_path)
             refresh_image = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(24, 28))
             
         self.refresh_btn = ctk.CTkButton(
@@ -207,7 +245,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             self.temp_box,
             text="Celsius",
             text_color=COLOR_COOL_BLUE,
-            font=(self.font_family, 12, "bold"),
+            font=(self.font_family, 16, "bold"),
             anchor="w"
         )
         self.temp_unit_label.place(x=650, y=15, anchor="ne")
@@ -225,9 +263,9 @@ class CoffeeRecommenderApp(ctk.CTk):
         self.humid_box.place(x=740, y=230)
         
         # Load Humid icon (with size 24x24 next to status text)
-        humid_icon_path = os.path.join("assets", "icons", "Humid-icon.png")
+        humid_icon_path = os.path.join("assets", "icons", "Humid-icon.svg")
         if os.path.exists(humid_icon_path):
-            img_pil = Image.open(humid_icon_path)
+            img_pil = load_image(humid_icon_path)
             ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(24, 24))
             self.humid_icon_label = ctk.CTkLabel(self.humid_box, image=ctk_icon, text="")
             self.humid_icon_label.place(x=10, y=60)
@@ -266,7 +304,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             self.humid_box,
             text="Percent",
             text_color=COLOR_COOL_BLUE,
-            font=(self.font_family, 12, "bold"),
+            font=(self.font_family, 16, "bold"),
             anchor="w"
         )
         self.humid_unit_label.place(x=650, y=15, anchor="ne")
@@ -352,12 +390,12 @@ class CoffeeRecommenderApp(ctk.CTk):
         self.refresh_data_async()
 
     def animate_refresh_rotation(self):
-        refresh_icon_path = os.path.join("assets", "icons", "refresh-icon.png")
+        refresh_icon_path = os.path.join("assets", "icons", "refresh-icon.svg")
         if not os.path.exists(refresh_icon_path):
             return
         
         try:
-            pil_img = Image.open(refresh_icon_path)
+            pil_img = load_image(refresh_icon_path)
             
             def rotate_step(angle):
                 if angle <= 360:
@@ -417,17 +455,17 @@ class CoffeeRecommenderApp(ctk.CTk):
         w_icon_key = weather['icon_key']
         # Map key to design system PNG
         figma_icon_map = {
-            "sunny": "Sunny-icon.png",
-            "cloudy": "Cloudy-icon.png",
-            "rainy": "Rainy-icon.png",
-            "stormy": "Rainy-icon.png",
-            "snowy": "Cloudy-icon.png"
+            "sunny": "Sunny-icon.svg",
+            "cloudy": "Cloudy-icon.svg",
+            "rainy": "Rainy-icon.svg",
+            "stormy": "Rainy-icon.svg",
+            "snowy": "Cloudy-icon.svg"
         }
-        icon_file = figma_icon_map.get(w_icon_key, "Cloudy-icon.png")
+        icon_file = figma_icon_map.get(w_icon_key, "Cloudy-icon.svg")
         icon_path = os.path.join("assets", "icons", icon_file)
         
         if os.path.exists(icon_path):
-            img_pil = Image.open(icon_path)
+            img_pil = load_image(icon_path)
             # Size adjusted to match equal height below the title
             ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(24, 24))
             self.temp_icon_label.configure(image=ctk_icon)
@@ -462,19 +500,20 @@ class CoffeeRecommenderApp(ctk.CTk):
                     font=(self.font_family, 24, "bold"),
                     anchor="w"
                 )
-                title_lbl.place(x=63, y=15)
+                title_lbl.place(x=5, y=5)
                 
-                # Image (Portrait ratio 3:4, size 300x400, centered x=63)
+                # Image (Portrait ratio 4:5, size 416x520, centered x=5)
                 img_path = os.path.join("assets", "images", data["image"])
                 if os.path.exists(img_path):
-                    img_pil = Image.open(img_path)
-                    ctk_img = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(300, 400))
+                    img_pil = load_image(img_path)
+                    img_pil = crop_to_aspect_ratio(img_pil, 0.8) # 4:5 ratio
+                    ctk_img = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(416, 520))
                     img_lbl = ctk.CTkLabel(card_frame, image=ctk_img, text="")
-                    img_lbl.place(x=63, y=60)
+                    img_lbl.place(x=5, y=30)
                 else:
                     img_lbl = None
                 
-                # Rating Badge (Sharp corners, aligned with image)
+                # Rating Badge (Sharp corners, overlaying image at bottom-left)
                 rating_badge = ctk.CTkFrame(
                     card_frame,
                     width=90,
@@ -482,7 +521,7 @@ class CoffeeRecommenderApp(ctk.CTk):
                     fg_color=COLOR_COOL_BLUE,
                     corner_radius=0
                 )
-                rating_badge.place(x=63, y=475)
+                rating_badge.place(x=15, y=505)
                 
                 rating_lbl = ctk.CTkLabel(
                     rating_badge,
@@ -492,15 +531,15 @@ class CoffeeRecommenderApp(ctk.CTk):
                 )
                 rating_lbl.place(relx=0.5, rely=0.5, anchor="center")
                 
-                # Category tags row (Width 300, aligned with image)
-                tags_frame = ctk.CTkFrame(card_frame, height=30, width=300, fg_color="transparent")
-                tags_frame.place(x=63, y=515)
+                # Category tags row (Width 300, overlaying next to rating badge)
+                tags_frame = ctk.CTkFrame(card_frame, height=32, width=300, fg_color="transparent")
+                tags_frame.place(x=115, y=505)
                 
-                # Draw category pill (Sharp corners, 1px border)
+                # Draw category pill (Sharp corners, 1px border, solid white milk background for overlay readability)
                 tag_pill = ctk.CTkFrame(
                     tags_frame,
                     height=28,
-                    fg_color="transparent",
+                    fg_color=COLOR_WHITE_MILK,
                     border_width=1,
                     border_color=COLOR_MILO,
                     corner_radius=0
@@ -529,7 +568,7 @@ class CoffeeRecommenderApp(ctk.CTk):
                     tag_pill2 = ctk.CTkFrame(
                         tags_frame,
                         height=28,
-                        fg_color="transparent",
+                        fg_color=COLOR_WHITE_MILK,
                         border_width=1,
                         border_color=COLOR_MILO,
                         corner_radius=0

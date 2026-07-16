@@ -2,11 +2,49 @@ import os
 import sys
 import ctypes
 import datetime
+import io
+import fitz  # PyMuPDF for SVG support
 import customtkinter as ctk
 from PIL import Image
 
 # Adjust path to import from src
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+
+def load_image(file_path):
+    """Loads an image. If it is an SVG file, rasterizes it using PyMuPDF (fitz) at high resolution."""
+    if file_path.lower().endswith('.svg'):
+        doc = fitz.open(file_path)
+        page = doc.load_page(0)
+        # Render at 4x zoom for crispness
+        zoom = 4
+        mat = fitz.Matrix(zoom, zoom)
+        pix = page.get_pixmap(matrix=mat)
+        img_data = pix.tobytes("png")
+        return Image.open(io.BytesIO(img_data))
+    else:
+        return Image.open(file_path)
+
+def crop_to_aspect_ratio(image, aspect_ratio=0.8):
+    """
+    Crops a PIL Image to a target aspect ratio (width / height) centered.
+    This prevents the image from being stretched or distorted when resized.
+    """
+    img_w, img_h = image.size
+    target_aspect = aspect_ratio
+    current_aspect = img_w / img_h
+    
+    if current_aspect > target_aspect:
+        # Image is wider than target aspect (e.g. 4:3)
+        new_w = int(img_h * target_aspect)
+        left = (img_w - new_w) // 2
+        right = left + new_w
+        return image.crop((left, 0, right, img_h))
+    else:
+        # Image is taller than target aspect (e.g. 1:1)
+        new_h = int(img_w / target_aspect)
+        top = (img_h - new_h) // 2
+        bottom = top + new_h
+        return image.crop((0, top, img_w, bottom))
 
 # Constants for design
 COLOR_WHITE_MILK = "#EFEBE0"
@@ -111,9 +149,9 @@ class CoffeeRecommenderDummyApp(ctk.CTk):
         self.weather_box.place(x=20, y=95)
         
         # Weather Icon
-        icon_path = os.path.join("assets", "icons", "sunny.png")
+        icon_path = os.path.join("assets", "icons", "Sunny-icon.svg")
         if os.path.exists(icon_path):
-            img_pil = Image.open(icon_path)
+            img_pil = load_image(icon_path)
             ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(70, 70))
             self.weather_icon_label = ctk.CTkLabel(self.weather_box, image=ctk_icon, text="")
             self.weather_icon_label.place(x=15, y=35)
@@ -252,10 +290,11 @@ class CoffeeRecommenderDummyApp(ctk.CTk):
             # Coffee image
             img_path = os.path.join("assets", "images", data["image"])
             if os.path.exists(img_path):
-                img_pil = Image.open(img_path)
-                ctk_img = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(80, 80))
+                img_pil = load_image(img_path)
+                img_pil = crop_to_aspect_ratio(img_pil, 0.8) # 4:5 ratio
+                ctk_img = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(84, 105))
                 img_label = ctk.CTkLabel(card, image=ctk_img, text="")
-                img_label.place(x=15, y=17)
+                img_label.place(x=5, y=5)
                 
             # Coffee Title
             title_lbl = ctk.CTkLabel(
@@ -265,7 +304,7 @@ class CoffeeRecommenderDummyApp(ctk.CTk):
                 font=(self.font_family, 14, "bold"),
                 anchor="w"
             )
-            title_lbl.place(x=110, y=15)
+            title_lbl.place(x=99, y=5)
             
             # Coffee Description (using wrapping)
             desc_lbl = ctk.CTkLabel(
@@ -275,9 +314,9 @@ class CoffeeRecommenderDummyApp(ctk.CTk):
                 font=(self.font_family, 11),
                 justify="left",
                 anchor="w",
-                wraplength=310 # Crucial for wrap-around
+                wraplength=336 # Crucial for wrap-around and 5px right padding
             )
-            desc_lbl.place(x=110, y=42)
+            desc_lbl.place(x=99, y=32)
             
             self.cards.append(card)
 
