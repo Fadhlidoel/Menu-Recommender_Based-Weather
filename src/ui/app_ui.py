@@ -574,19 +574,23 @@ class CoffeeRecommenderApp(ctk.CTk):
                         tags.append("Sweet" if "Susu" in coffee_name or "Macchiato" in coffee_name else "Balance")
                 
                 for tag in tags:
-                    tag_pill = ctk.CTkLabel(
+                    tag_pill = ctk.CTkButton(
                         tags_frame,
                         text=tag,
-                        text_color=COLOR_MILO,
+                        state="disabled",
+                        text_color_disabled=COLOR_MILO,
                         font=(self.font_family, 19, "normal"),
                         height=35,
-                        padx=15,
                         fg_color="transparent",
                         border_width=1,
                         border_color=COLOR_MILO,
-                        corner_radius=0
+                        corner_radius=0,
+                        hover=False,
+                        width=0
                     )
                     tag_pill.pack(side="left", padx=(0, 15))
+                    if tag_pill._text_label is not None:
+                        tag_pill._text_label.configure(padx=15)
                 
                 self.card_widgets[i] = (card_frame, img_lbl, title_lbl, None)
                 
