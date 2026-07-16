@@ -1,0 +1,7 @@
+{"id":"int-aef8132c","kind":"field_change","created_at":"2026-07-16T01:01:30.5659595Z","actor":"Fadhlidoel","issue_id":"coffee-ds-q8g","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-86f3fb8d","kind":"field_change","created_at":"2026-07-16T01:01:58.8951688Z","actor":"Fadhlidoel","issue_id":"coffee-ds-qvm","extra":{"field":"status","new_value":"in_progress","old_value":"open"}}
+{"id":"int-c7f98eb8","kind":"field_change","created_at":"2026-07-16T01:02:12.9983819Z","actor":"Fadhlidoel","issue_id":"coffee-ds-qvm","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-2630ed33","kind":"field_change","created_at":"2026-07-16T01:02:41.6420208Z","actor":"Fadhlidoel","issue_id":"coffee-ds-hgt","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-947320dc","kind":"field_change","created_at":"2026-07-16T01:02:59.1408443Z","actor":"Fadhlidoel","issue_id":"coffee-ds-6mw","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-de71cca8","kind":"field_change","created_at":"2026-07-16T01:03:05.7223934Z","actor":"Fadhlidoel","issue_id":"coffee-ds-8mu","extra":{"field":"status","new_value":"in_progress","old_value":"open"}}
+{"id":"int-5918e2ae","kind":"field_change","created_at":"2026-07-16T01:04:07.6077938Z","actor":"Fadhlidoel","issue_id":"coffee-ds-8mu","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
