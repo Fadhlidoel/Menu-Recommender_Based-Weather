@@ -571,8 +571,9 @@ class CoffeeRecommenderApp(ctk.CTk):
                     tag_pill = ctk.CTkFrame(
                         tags_frame,
                         height=35,
-                        fg_color=COLOR_MILO,
-                        border_width=0,
+                        fg_color="transparent",
+                        border_width=2,
+                        border_color=COLOR_MILO,
                         corner_radius=0
                     )
                     tag_pill.pack(side="left", padx=(0, 15))
@@ -580,7 +581,7 @@ class CoffeeRecommenderApp(ctk.CTk):
                     tag_lbl = ctk.CTkLabel(
                         tag_pill,
                         text=tag,
-                        text_color=COLOR_WHITE_MILK,
+                        text_color=COLOR_MILO,
                         font=(self.font_family, 19, "normal"),
                         height=35,
                         padx=15
