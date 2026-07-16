@@ -97,7 +97,13 @@ class CoffeeRecommenderApp(ctk.CTk):
         
         # Window configuration (Figma landscape: 1440x1024)
         self.title("Coffee Recommender Dashboard")
-        self.geometry("1440x1024")
+        
+        # Center or position window at top of screen to prevent taskbar clipping
+        screen_width = self.winfo_screenwidth()
+        screen_height = self.winfo_screenheight()
+        x = (screen_width - 1440) // 2
+        y = max(0, (screen_height - 1024) // 2 - 30)
+        self.geometry(f"1440x1024+{x}+{y}")
         self.resizable(False, False)
         
         # Set theme and background
@@ -196,7 +202,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             font=(self.font_family, 80, "bold"),
             anchor="center"
         )
-        self.greeting_label.place(relx=0.5, y=174, anchor="center")
+        self.greeting_label.place(relx=0.5, y=155, anchor="center")
         
         # 2. Weather Boxes (Temperature and Humidity side by side)
         # Left Box: Temperature (transparent, 1px border, 10px padding bounds)
@@ -209,7 +215,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             border_color=COLOR_MILO,
             corner_radius=0
         )
-        self.temp_box.place(x=20, y=250)
+        self.temp_box.place(x=20, y=215)
         
         self.temp_icon_label = ctk.CTkLabel(self.temp_box, text="", width=35, height=35)
         self.temp_icon_label.place(x=10, y=71)
@@ -260,7 +266,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             border_color=COLOR_MILO,
             corner_radius=0
         )
-        self.humid_box.place(x=730, y=250)
+        self.humid_box.place(x=730, y=215)
         
         # Load Humid icon (with size 26x32 next to status text)
         humid_icon_path = os.path.join("assets", "icons", "Humic-icon.png")
@@ -332,7 +338,7 @@ class CoffeeRecommenderApp(ctk.CTk):
                 border_color=COLOR_MILO,
                 corner_radius=0
             )
-            card.place(x=self.card_x[i], y=394)
+            card.place(x=self.card_x[i], y=355)
             
             # Loading label
             lbl = ctk.CTkLabel(
@@ -353,7 +359,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             font=(self.font_family, 10, "italic"),
             anchor="w"
         )
-        self.footer_label.place(x=20, y=1005)
+        self.footer_label.place(x=20, y=975)
         
     def update_time(self):
         # Update clock & date & dynamic greeting
@@ -568,25 +574,19 @@ class CoffeeRecommenderApp(ctk.CTk):
                         tags.append("Sweet" if "Susu" in coffee_name or "Macchiato" in coffee_name else "Balance")
                 
                 for tag in tags:
-                    tag_pill = ctk.CTkFrame(
+                    tag_pill = ctk.CTkLabel(
                         tags_frame,
-                        height=35,
-                        fg_color="transparent",
-                        border_width=2,
-                        border_color=COLOR_MILO,
-                        corner_radius=0
-                    )
-                    tag_pill.pack(side="left", padx=(0, 15))
-                    
-                    tag_lbl = ctk.CTkLabel(
-                        tag_pill,
                         text=tag,
                         text_color=COLOR_MILO,
                         font=(self.font_family, 19, "normal"),
                         height=35,
-                        padx=15
+                        padx=15,
+                        fg_color="transparent",
+                        border_width=1,
+                        border_color=COLOR_MILO,
+                        corner_radius=0
                     )
-                    tag_lbl.pack(fill="both", expand=True)
+                    tag_pill.pack(side="left", padx=(0, 15))
                 
                 self.card_widgets[i] = (card_frame, img_lbl, title_lbl, None)
                 
