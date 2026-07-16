@@ -29,6 +29,8 @@ def main():
     print(f"Found {len(recs)} recommendations:")
     for idx, rec in enumerate(recs, 1):
         print(f"{idx}. {rec['name']} ({rec['temp_type']})")
+        print(f"   Rating: {rec['rating']}/5")
+        print(f"   Category: {rec['category']}")
         print(f"   Image: {rec['image']}")
         print(f"   Why: {rec['description']}")
 

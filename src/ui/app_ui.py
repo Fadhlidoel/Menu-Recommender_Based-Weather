@@ -27,9 +27,15 @@ def load_fonts():
     Returns the font family name to use.
     """
     font_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "fonts"))
-    regular_font = os.path.join(font_dir, "NotoSerifJP-Regular.otf")
-    bold_font = os.path.join(font_dir, "NotoSerifJP-Bold.otf")
+    regular_font = os.path.join(font_dir, "NotoSerifJP-Regular.ttf")
+    bold_font = os.path.join(font_dir, "NotoSerifJP-Bold.ttf")
     
+    # Check if ttf files exist, otherwise check otf files
+    if not os.path.exists(regular_font):
+        regular_font = os.path.join(font_dir, "NotoSerifJP-Regular.otf")
+    if not os.path.exists(bold_font):
+        bold_font = os.path.join(font_dir, "NotoSerifJP-Bold.otf")
+        
     if os.path.exists(regular_font) and os.path.exists(bold_font):
         FR_PRIVATE = 0x10
         # Register both fonts so they are available in this process
@@ -41,7 +47,7 @@ def load_fonts():
         else:
             print("Failed to register font files via GDI. Falling back to system Serif.")
     else:
-        print("Custom font files not found, falling back to system Serif.")
+        print(f"Custom font files not found at {font_dir}, falling back to system Serif.")
     return "Serif"
 
 class CoffeeRecommenderApp(ctk.CTk):
@@ -51,39 +57,18 @@ class CoffeeRecommenderApp(ctk.CTk):
         # Load fonts
         self.font_family = load_fonts()
         
-        # Window configuration (7-inch landscape approximate: 800x480)
-        self.title("Coffee Recommender")
-        self.geometry("800x480")
+        # Window configuration (Figma landscape: 1440x1024)
+        self.title("Coffee Recommender Dashboard")
+        self.geometry("1440x1024")
         self.resizable(False, False)
         
         # Set theme and background
         ctk.set_appearance_mode("light")
         self.configure(fg_color=COLOR_WHITE_MILK)
         
-        # Main split container
-        # Left Panel (Sidebar for weather, time, location)
-        self.left_panel = ctk.CTkFrame(
-            self, 
-            width=320, 
-            height=480, 
-            fg_color=COLOR_CHOCOLATE, 
-            corner_radius=0
-        )
-        self.left_panel.place(x=0, y=0)
-        
-        # Right Panel (Recommendations)
-        self.right_panel = ctk.CTkFrame(
-            self, 
-            width=480, 
-            height=480, 
-            fg_color=COLOR_WHITE_MILK, 
-            corner_radius=0
-        )
-        self.right_panel.place(x=320, y=0)
-        
-        # Initial loading states and widgets setup
-        self.setup_left_panel()
-        self.setup_right_panel()
+        # Setup Topbar and Main layouts
+        self.setup_topbar()
+        self.setup_main_area()
         
         # Real-time clock loop
         self.update_time()
@@ -94,178 +79,277 @@ class CoffeeRecommenderApp(ctk.CTk):
         # Start Auto-refresh loop (every 60 seconds)
         self.schedule_auto_refresh()
         
-    def setup_left_panel(self):
-        # 1. App Title
-        self.app_title = ctk.CTkLabel(
-            self.left_panel,
-            text="Coffee Recommender",
-            text_color=COLOR_WHITE_MILK,
-            font=(self.font_family, 22, "bold")
-        )
-        self.app_title.place(x=20, y=25)
-        
-        # 2. Location
-        self.loc_label = ctk.CTkLabel(
-            self.left_panel,
-            text="📍 Mendeteksi lokasi...",
-            text_color=COLOR_MILO,
-            font=(self.font_family, 14, "normal")
-        )
-        self.loc_label.place(x=20, y=60)
-        
-        # 3. Weather Details Box (CTkFrame)
-        self.weather_box = ctk.CTkFrame(
-            self.left_panel,
-            width=280,
-            height=140,
-            fg_color="#534B54", # Slightly lighter chocolate for panel depth
-            corner_radius=10,
-            border_width=1,
-            border_color=COLOR_MILO
-        )
-        self.weather_box.place(x=20, y=95)
-        
-        # Weather Icon Label
-        self.weather_icon_label = ctk.CTkLabel(self.weather_box, text="")
-        self.weather_icon_label.place(x=15, y=35)
-            
-        # Weather Temperature Label
-        self.temp_label = ctk.CTkLabel(
-            self.weather_box,
-            text="--.-°C",
-            text_color=COLOR_WHITE_MILK,
-            font=(self.font_family, 26, "bold")
-        )
-        self.temp_label.place(x=100, y=25)
-        
-        # Weather description & humidity
-        self.weather_desc_label = ctk.CTkLabel(
-            self.weather_box,
-            text="Mengambil data...\nKelembapan: --%",
-            text_color=COLOR_WHITE_MILK,
-            font=(self.font_family, 12),
-            justify="left",
-            anchor="w"
-        )
-        self.weather_desc_label.place(x=100, y=65)
-        
-        # 4. Clock and Date Frame
-        self.clock_box = ctk.CTkFrame(
-            self.left_panel,
-            width=280,
-            height=90,
-            fg_color="transparent",
+    def setup_topbar(self):
+        # 1. Topbar Frame (Chocolate Background, height 98)
+        self.topbar = ctk.CTkFrame(
+            self,
+            width=1440,
+            height=98,
+            fg_color=COLOR_CHOCOLATE,
             corner_radius=0
         )
-        self.clock_box.place(x=20, y=255)
+        self.topbar.place(x=0, y=0)
+        
+        # Location Icon
+        loc_icon_path = os.path.join("assets", "icons", "Location-icon.png")
+        if os.path.exists(loc_icon_path):
+            img_pil = Image.open(loc_icon_path)
+            ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(18, 25))
+            self.loc_icon_label = ctk.CTkLabel(self.topbar, image=ctk_icon, text="")
+            self.loc_icon_label.place(x=20, y=36)
+        
+        # Location Text
+        self.loc_label = ctk.CTkLabel(
+            self.topbar,
+            text="Mendeteksi lokasi...",
+            text_color=COLOR_WHITE_MILK,
+            font=(self.font_family, 16, "normal"),
+            anchor="w"
+        )
+        self.loc_label.place(x=48, y=36)
+        
+        # Times & Date container (on the right)
+        self.date_label = ctk.CTkLabel(
+            self.topbar,
+            text="Mendeteksi tanggal...",
+            text_color=COLOR_WHITE_MILK,
+            font=(self.font_family, 14, "normal"),
+            anchor="e"
+        )
+        self.date_label.place(x=1050, y=20)
         
         self.time_label = ctk.CTkLabel(
-            self.clock_box,
+            self.topbar,
             text="00:00:00",
             text_color=COLOR_WHITE_MILK,
-            font=(self.font_family, 32, "bold")
+            font=(self.font_family, 14, "bold"),
+            anchor="e"
         )
-        self.time_label.pack(anchor="w")
+        self.time_label.place(x=1050, y=50)
         
-        self.date_label = ctk.CTkLabel(
-            self.clock_box,
-            text="Mendeteksi tanggal...",
-            text_color=COLOR_MILO,
-            font=(self.font_family, 14, "normal")
-        )
-        self.date_label.pack(anchor="w", pady=(2, 0))
-        
-        # 5. Refresh Button
+        # Refresh Button (Milk White Frame, height 58, width 56)
+        refresh_icon_path = os.path.join("assets", "icons", "refresh-icon.png")
+        refresh_image = None
+        if os.path.exists(refresh_icon_path):
+            img_pil = Image.open(refresh_icon_path)
+            refresh_image = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(24, 28))
+            
         self.refresh_btn = ctk.CTkButton(
-            self.left_panel,
-            width=280,
-            height=40,
-            text="Perbarui Data (Refresh)",
-            font=(self.font_family, 13, "bold"),
-            fg_color=COLOR_COOL_BLUE,
-            hover_color="#2B4E63",
-            text_color=COLOR_WHITE_MILK,
-            corner_radius=8,
+            self.topbar,
+            width=56,
+            height=58,
+            text="",
+            image=refresh_image,
+            fg_color=COLOR_WHITE_MILK,
+            hover_color=COLOR_MILO,
+            corner_radius=10,
             command=self.refresh_data_async
         )
-        self.refresh_btn.place(x=20, y=365)
+        self.refresh_btn.place(x=1364, y=20)
         
-        # Footer text (Update info)
-        self.footer_label = ctk.CTkLabel(
-            self.left_panel,
-            text="Diperbarui otomatis setiap 60s",
-            text_color="#8F8591",
-            font=(self.font_family, 10, "italic")
+    def setup_main_area(self):
+        # 1. Dynamic Greeting Headline
+        self.greeting_label = ctk.CTkLabel(
+            self,
+            text="Hey There",
+            text_color=COLOR_CHOCOLATE,
+            font=(self.font_family, 48, "bold"),
+            anchor="w"
         )
-        self.footer_label.place(x=20, y=415)
-
-    def setup_right_panel(self):
-        # 1. Panel Title
+        self.greeting_label.place(x=40, y=120)
+        
+        # 2. Weather Boxes (Temperature and Humidity side by side)
+        # Left Box: Temperature
+        self.temp_box = ctk.CTkFrame(
+            self,
+            width=660,
+            height=124,
+            fg_color="#FFFFFF",
+            border_width=1.5,
+            border_color=COLOR_MILO,
+            corner_radius=15
+        )
+        self.temp_box.place(x=40, y=230)
+        
+        self.temp_icon_label = ctk.CTkLabel(self.temp_box, text="")
+        self.temp_icon_label.place(x=20, y=22)
+        
+        self.temp_title_label = ctk.CTkLabel(
+            self.temp_box,
+            text="Temperature",
+            text_color=COLOR_CHOCOLATE,
+            font=(self.font_family, 14, "bold"),
+            anchor="w"
+        )
+        self.temp_title_label.place(x=120, y=20)
+        
+        self.temp_status_label = ctk.CTkLabel(
+            self.temp_box,
+            text="Mengambil data...",
+            text_color=COLOR_COOL_BLUE,
+            font=(self.font_family, 16, "bold"),
+            anchor="w"
+        )
+        self.temp_status_label.place(x=120, y=50)
+        
+        self.temp_val_label = ctk.CTkLabel(
+            self.temp_box,
+            text="--.-°C",
+            text_color=COLOR_CHOCOLATE,
+            font=(self.font_family, 42, "bold"),
+            anchor="w"
+        )
+        self.temp_val_label.place(x=420, y=10)
+        
+        self.temp_unit_label = ctk.CTkLabel(
+            self.temp_box,
+            text="Celsius",
+            text_color=COLOR_COOL_BLUE,
+            font=(self.font_family, 12, "bold"),
+            anchor="w"
+        )
+        self.temp_unit_label.place(x=420, y=75)
+        
+        # Right Box: Humidity
+        self.humid_box = ctk.CTkFrame(
+            self,
+            width=660,
+            height=124,
+            fg_color="#FFFFFF",
+            border_width=1.5,
+            border_color=COLOR_MILO,
+            corner_radius=15
+        )
+        self.humid_box.place(x=740, y=230)
+        
+        # Load Humid icon
+        humid_icon_path = os.path.join("assets", "icons", "Humid-icon.png")
+        if os.path.exists(humid_icon_path):
+            img_pil = Image.open(humid_icon_path)
+            ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(50, 60))
+            self.humid_icon_label = ctk.CTkLabel(self.humid_box, image=ctk_icon, text="")
+            self.humid_icon_label.place(x=35, y=30)
+        else:
+            self.humid_icon_label = ctk.CTkLabel(self.humid_box, text="")
+            self.humid_icon_label.place(x=20, y=22)
+            
+        self.humid_title_label = ctk.CTkLabel(
+            self.humid_box,
+            text="Humidity",
+            text_color=COLOR_CHOCOLATE,
+            font=(self.font_family, 14, "bold"),
+            anchor="w"
+        )
+        self.humid_title_label.place(x=120, y=20)
+        
+        self.humid_status_label = ctk.CTkLabel(
+            self.humid_box,
+            text="Mengambil data...",
+            text_color=COLOR_COOL_BLUE,
+            font=(self.font_family, 16, "bold"),
+            anchor="w"
+        )
+        self.humid_status_label.place(x=120, y=50)
+        
+        self.humid_val_label = ctk.CTkLabel(
+            self.humid_box,
+            text="--%",
+            text_color=COLOR_CHOCOLATE,
+            font=(self.font_family, 42, "bold"),
+            anchor="w"
+        )
+        self.humid_val_label.place(x=420, y=10)
+        
+        self.humid_unit_label = ctk.CTkLabel(
+            self.humid_box,
+            text="Percent",
+            text_color=COLOR_COOL_BLUE,
+            font=(self.font_family, 12, "bold"),
+            anchor="w"
+        )
+        self.humid_unit_label.place(x=420, y=75)
+        
+        # 3. Recommendations Title
         self.recommend_title = ctk.CTkLabel(
-            self.right_panel,
+            self,
             text="Rekomendasi Kopi Hari Ini",
             text_color=COLOR_CHOCOLATE,
-            font=(self.font_family, 20, "bold")
+            font=(self.font_family, 20, "bold"),
+            anchor="w"
         )
-        self.recommend_title.place(x=20, y=25)
+        self.recommend_title.place(x=40, y=380)
         
-        # Subtitle
-        self.recommend_subtitle = ctk.CTkLabel(
-            self.right_panel,
-            text="Dipilih secara pintar berdasarkan cuaca & kelembapan saat ini",
-            text_color=COLOR_CHOCOLATE,
-            font=(self.font_family, 11, "italic")
-        )
-        self.recommend_subtitle.place(x=20, y=55)
-        
-        # Placeholder lists for recommendation cards
-        self.card_y = [85, 210, 335]
+        # 4. Recommendation Cards placeholders (horizontal layout)
+        self.card_x = [40, 506, 972]
         self.card_widgets = []
         
-        # Initialize cards with loading state
         for i in range(3):
             card = ctk.CTkFrame(
-                self.right_panel,
-                width=440,
-                height=115,
-                fg_color=COLOR_WHITE_MILK,
+                self,
+                width=426,
+                height=560,
+                fg_color="#FFFFFF",
                 border_width=2,
                 border_color=COLOR_MILO,
-                corner_radius=10
+                corner_radius=15
             )
-            card.place(x=20, y=self.card_y[i])
+            card.place(x=self.card_x[i], y=420)
             
-            # Loading text label
+            # Loading label
             lbl = ctk.CTkLabel(
-                card, 
-                text="Memuat rekomendasi...", 
+                card,
+                text="Memuat rekomendasi...",
                 text_color=COLOR_CHOCOLATE,
-                font=(self.font_family, 12, "italic")
+                font=(self.font_family, 14, "italic")
             )
-            lbl.place(x=20, y=45)
+            lbl.place(x=120, y=260)
             
             self.card_widgets.append((card, None, None, None)) # (frame, img_lbl, title_lbl, desc_lbl)
-
+            
+        # Footer label
+        self.footer_label = ctk.CTkLabel(
+            self,
+            text="Diperbarui otomatis setiap 60s",
+            text_color="#8F8591",
+            font=(self.font_family, 10, "italic"),
+            anchor="w"
+        )
+        self.footer_label.place(x=40, y=990)
+        
     def update_time(self):
-        # Update clock every 1 second
+        # Update clock & date & dynamic greeting
         now = datetime.datetime.now()
         
+        # Date & time formatting
         days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
-        months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+        months_std = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
         
         day_name = days[now.weekday()]
-        month_name = months[now.month - 1]
+        month_name = months_std[now.month - 1]
         
-        self.time_label.configure(text=now.strftime("%H:%M:%S"))
+        self.time_label.configure(text=now.strftime("%I:%M %p")) # e.g. 06:00 PM
         self.date_label.configure(text=f"{day_name}, {now.day} {month_name} {now.year}")
         
+        # Greeting check
+        hour = now.hour
+        if 5 <= hour < 12:
+            greeting = "Good Morning"
+        elif 12 <= hour < 17:
+            greeting = "Good Afternoon"
+        elif 17 <= hour < 21:
+            greeting = "Good Evening"
+        else:
+            greeting = "Hey There"
+            
+        self.greeting_label.configure(text=greeting)
+        
         self.after(1000, self.update_time)
-
+        
     def refresh_data_async(self):
         """
         Starts a background thread to fetch location and weather.
         """
-        self.refresh_btn.configure(state="disabled", text="Memperbarui...")
+        self.refresh_btn.configure(state="disabled")
         
         def worker():
             try:
@@ -286,33 +370,54 @@ class CoffeeRecommenderApp(ctk.CTk):
                 print(f"Background thread error: {e}")
                 self.after(0, lambda: self.show_error("Terjadi kesalahan sistem."))
             finally:
-                self.after(0, lambda: self.refresh_btn.configure(state="normal", text="Perbarui Data (Refresh)"))
+                self.after(0, lambda: self.refresh_btn.configure(state="normal"))
                 
         threading.Thread(target=worker, daemon=True).start()
-
+        
     def update_ui_data(self, loc, weather, recs):
         """
         Updates all UI elements with actual data (runs on main thread).
         """
         # 1. Update Location Label
-        self.loc_label.configure(text=f"📍 {loc['display_name']}")
+        self.loc_label.configure(text=f"{loc['display_name']}")
         
-        # 2. Update Weather Box
-        self.temp_label.configure(text=f"{weather['temperature']}°C")
-        self.weather_desc_label.configure(
-            text=f"{weather['description']}\nKelembapan: {weather['humidity']}%"
-        )
+        # 2. Update Temperature Box
+        self.temp_val_label.configure(text=f"{weather['temperature']}°C")
+        self.temp_status_label.configure(text=weather['description'])
         
-        # Update Weather Icon
-        icon_path = os.path.join("assets", "icons", f"{weather['icon_key']}.png")
+        # Load converted weather status icon from Figma mapping
+        w_icon_key = weather['icon_key']
+        # Map key to design system PNG
+        figma_icon_map = {
+            "sunny": "Sunny-icon.png",
+            "cloudy": "Cloudy-icon.png",
+            "rainy": "Rainy-icon.png",
+            "stormy": "Rainy-icon.png",
+            "snowy": "Cloudy-icon.png"
+        }
+        icon_file = figma_icon_map.get(w_icon_key, "Cloudy-icon.png")
+        icon_path = os.path.join("assets", "icons", icon_file)
+        
         if os.path.exists(icon_path):
             img_pil = Image.open(icon_path)
-            ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(70, 70))
-            self.weather_icon_label.configure(image=ctk_icon)
-            
-        # 3. Update Coffee Cards
+            ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(80, 80))
+            self.temp_icon_label.configure(image=ctk_icon)
+        
+        # 3. Update Humidity Box
+        self.humid_val_label.configure(text=f"{weather['humidity']}%")
+        
+        # Humidity status descriptor
+        h_val = weather['humidity']
+        if h_val < 40:
+            h_desc = "Dry"
+        elif 40 <= h_val <= 70:
+            h_desc = "Normal"
+        else:
+            h_desc = "Very Humid"
+        self.humid_status_label.configure(text=h_desc)
+        
+        # 4. Update Coffee Cards (3 horizontal cards)
         for i in range(3):
-            # Clear old card children
             card_frame, _, _, _ = self.card_widgets[i]
             for child in card_frame.winfo_children():
                 child.destroy()
@@ -320,23 +425,97 @@ class CoffeeRecommenderApp(ctk.CTk):
             if i < len(recs):
                 data = recs[i]
                 
-                # Image
-                img_path = os.path.join("assets", "images", data["image"])
-                if os.path.exists(img_path):
-                    img_pil = Image.open(img_path)
-                    ctk_img = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(80, 80))
-                    img_lbl = ctk.CTkLabel(card_frame, image=ctk_img, text="")
-                    img_lbl.place(x=15, y=17)
-                
                 # Title
                 title_lbl = ctk.CTkLabel(
                     card_frame,
                     text=data["name"],
                     text_color=COLOR_CHOCOLATE,
-                    font=(self.font_family, 14, "bold"),
+                    font=(self.font_family, 20, "bold"),
                     anchor="w"
                 )
-                title_lbl.place(x=110, y=15)
+                title_lbl.place(x=20, y=15)
+                
+                # Image
+                img_path = os.path.join("assets", "images", data["image"])
+                if os.path.exists(img_path):
+                    img_pil = Image.open(img_path)
+                    # Resize proportionally to fit the card
+                    ctk_img = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(386, 270))
+                    img_lbl = ctk.CTkLabel(card_frame, image=ctk_img, text="")
+                    img_lbl.place(x=20, y=55)
+                else:
+                    img_lbl = None
+                
+                # Rating Badge
+                rating_badge = ctk.CTkFrame(
+                    card_frame,
+                    width=90,
+                    height=32,
+                    fg_color=COLOR_COOL_BLUE,
+                    corner_radius=6
+                )
+                rating_badge.place(x=20, y=335)
+                
+                rating_lbl = ctk.CTkLabel(
+                    rating_badge,
+                    text=f"⭐ {data['rating']}/5",
+                    text_color=COLOR_WHITE_MILK,
+                    font=(self.font_family, 12, "bold")
+                )
+                rating_lbl.place(relx=0.5, rely=0.5, anchor="center")
+                
+                # Category tags row
+                tags_frame = ctk.CTkFrame(card_frame, height=30, width=386, fg_color="transparent")
+                tags_frame.place(x=20, y=375)
+                
+                # Draw category pill
+                tag_pill = ctk.CTkFrame(
+                    tags_frame,
+                    height=28,
+                    fg_color="transparent",
+                    border_width=1.5,
+                    border_color=COLOR_MILO,
+                    corner_radius=6
+                )
+                tag_pill.pack(side="left", padx=(0, 5))
+                
+                tag_lbl = ctk.CTkLabel(
+                    tag_pill,
+                    text=data["category"].upper(),
+                    text_color=COLOR_MILO,
+                    font=(self.font_family, 11, "bold"),
+                    padx=10
+                )
+                tag_lbl.pack(fill="both", expand=True)
+                
+                # If there are additional tags we can add them here based on category
+                extra_tags = []
+                if data["category"] in ["Sweet", "Creamy"]:
+                    extra_tags.append("FOAMY" if data["temp_type"] == "hot" else "FRESH")
+                elif data["category"] == "Bold":
+                    extra_tags.append("FOCUS")
+                else:
+                    extra_tags.append("SWEET" if "Susu" in data["name"] or "Macchiato" in data["name"] else "BALANCE")
+                    
+                for extra in extra_tags:
+                    tag_pill2 = ctk.CTkFrame(
+                        tags_frame,
+                        height=28,
+                        fg_color="transparent",
+                        border_width=1.5,
+                        border_color=COLOR_MILO,
+                        corner_radius=6
+                    )
+                    tag_pill2.pack(side="left", padx=(0, 5))
+                    
+                    tag_lbl2 = ctk.CTkLabel(
+                        tag_pill2,
+                        text=extra,
+                        text_color=COLOR_MILO,
+                        font=(self.font_family, 11, "bold"),
+                        padx=10
+                    )
+                    tag_lbl2.pack(fill="both", expand=True)
                 
                 # Description
                 desc_lbl = ctk.CTkLabel(
@@ -345,44 +524,38 @@ class CoffeeRecommenderApp(ctk.CTk):
                     text_color=COLOR_CHOCOLATE,
                     font=(self.font_family, 11),
                     justify="left",
-                    anchor="w",
-                    wraplength=310
+                    anchor="nw",
+                    wraplength=380
                 )
-                desc_lbl.place(x=110, y=42)
+                desc_lbl.place(x=20, y=415)
                 
-                # Keep references to prevent GC
-                self.card_widgets[i] = (card_frame, img_lbl if os.path.exists(img_path) else None, title_lbl, desc_lbl)
+                # Keep references
+                self.card_widgets[i] = (card_frame, img_lbl, title_lbl, desc_lbl)
                 
-        # 4. Update Footer timestamp
-        now = datetime.datetime.now().strftime("%H:%M:%S")
+        # Update Footer Timestamp
+        now = datetime.datetime.now().strftime("%I:%M:%S %p")
         self.footer_label.configure(text=f"Diperbarui otomatis setiap 60s (Terakhir: {now})")
         print(f"UI successfully updated with weather & recommendations at {now}.")
-
+        
     def show_error(self, message):
         """
-        Shows a non-crashing error in the weather card.
+        Shows a non-crashing error in weather boxes.
         """
-        self.loc_label.configure(text="📍 Koneksi bermasalah")
-        self.weather_desc_label.configure(text=f"Error: {message}\nSilakan coba lagi.")
-        self.temp_label.configure(text="--.-°C")
+        self.loc_label.configure(text="📍 Koneksi Bermasalah")
+        self.temp_status_label.configure(text="Error")
+        self.temp_val_label.configure(text="--.-°C")
+        self.humid_status_label.configure(text="Error")
+        self.humid_val_label.configure(text="--%")
         
         # Clear icon
-        self.weather_icon_label.configure(image="")
+        self.temp_icon_label.configure(image="")
+        self.footer_label.configure(text="Gagal memperbarui. Klik refresh di pojok kanan atas.")
         
-        # Update footer status
-        self.footer_label.configure(text="Gagal memperbarui. Klik Refresh untuk mencoba.")
-
     def schedule_auto_refresh(self):
-        """
-        Schedules a refresh every 60 seconds.
-        """
-        # 60000 ms = 60 seconds
+        # 60 seconds
         self.after(60000, self.auto_refresh)
-
+        
     def auto_refresh(self):
-        """
-        Fires automatic refresh, then schedules the next one.
-        """
         print("Executing automatic 60-second data refresh...")
         self.refresh_data_async()
         self.schedule_auto_refresh()
