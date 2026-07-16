@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "coffee_ds",
+  "project_id": "07c29352-4655-4d30-b6f0-f08ea6f6afc7"
+}
