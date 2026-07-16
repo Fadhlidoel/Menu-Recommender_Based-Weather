@@ -194,9 +194,9 @@ class CoffeeRecommenderApp(ctk.CTk):
             text="Hey There",
             text_color=COLOR_CHOCOLATE,
             font=(self.font_family, 80, "bold"),
-            anchor="w"
+            anchor="center"
         )
-        self.greeting_label.place(x=20, y=100)
+        self.greeting_label.place(relx=0.5, y=174, anchor="center")
         
         # 2. Weather Boxes (Temperature and Humidity side by side)
         # Left Box: Temperature (transparent, 1px border, 10px padding bounds)
@@ -512,7 +512,7 @@ class CoffeeRecommenderApp(ctk.CTk):
                 title_lbl = ctk.CTkLabel(
                     card_frame,
                     text=data["name"],
-                    text_color="#000000",
+                    text_color="#484149",
                     font=(self.font_family, 31, "bold"),
                     anchor="w",
                     width=433,
@@ -532,7 +532,7 @@ class CoffeeRecommenderApp(ctk.CTk):
                     img_lbl = None
                 
                 # Rating Badge (Point)
-                rating_text = f"⭐ {data['rating']}/5"
+                rating_text = f"{data['rating']}/5"
                 rating_badge = ctk.CTkFrame(
                     card_frame,
                     fg_color=COLOR_COOL_BLUE,
@@ -571,17 +571,16 @@ class CoffeeRecommenderApp(ctk.CTk):
                     tag_pill = ctk.CTkFrame(
                         tags_frame,
                         height=35,
-                        fg_color=COLOR_WHITE_MILK,
-                        border_width=1,
-                        border_color=COLOR_MILO,
+                        fg_color=COLOR_MILO,
+                        border_width=0,
                         corner_radius=0
                     )
-                    tag_pill.pack(side="left", padx=(0, 20))
+                    tag_pill.pack(side="left", padx=(0, 15))
                     
                     tag_lbl = ctk.CTkLabel(
                         tag_pill,
                         text=tag,
-                        text_color=COLOR_MILO,
+                        text_color=COLOR_WHITE_MILK,
                         font=(self.font_family, 19, "normal"),
                         height=35,
                         padx=15
