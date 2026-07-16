@@ -114,20 +114,22 @@ class CoffeeRecommenderApp(ctk.CTk):
             text="Mendeteksi tanggal...",
             text_color=COLOR_WHITE_MILK,
             font=(self.font_family, 14, "normal"),
-            anchor="e"
+            anchor="e",
+            height=20
         )
-        self.date_label.place(x=1050, y=20)
+        self.date_label.place(x=1342, y=24, anchor="ne")
         
         self.time_label = ctk.CTkLabel(
             self.topbar,
             text="00:00:00",
             text_color=COLOR_WHITE_MILK,
             font=(self.font_family, 14, "bold"),
-            anchor="e"
+            anchor="e",
+            height=20
         )
-        self.time_label.place(x=1050, y=50)
+        self.time_label.place(x=1342, y=49, anchor="ne")
         
-        # Refresh Button (Milk White Frame, height 58, width 56)
+        # Refresh Button (Milk White Frame, height 58, width 58, corner_radius=0)
         refresh_icon_path = os.path.join("assets", "icons", "refresh-icon.png")
         refresh_image = None
         if os.path.exists(refresh_icon_path):
@@ -136,16 +138,16 @@ class CoffeeRecommenderApp(ctk.CTk):
             
         self.refresh_btn = ctk.CTkButton(
             self.topbar,
-            width=56,
+            width=58,
             height=58,
             text="",
             image=refresh_image,
             fg_color=COLOR_WHITE_MILK,
             hover_color=COLOR_MILO,
-            corner_radius=10,
-            command=self.refresh_data_async
+            corner_radius=0,
+            command=self.on_refresh_click
         )
-        self.refresh_btn.place(x=1364, y=20)
+        self.refresh_btn.place(x=1362, y=20)
         
     def setup_main_area(self):
         # 1. Dynamic Greeting Headline
@@ -159,29 +161,29 @@ class CoffeeRecommenderApp(ctk.CTk):
         self.greeting_label.place(x=40, y=120)
         
         # 2. Weather Boxes (Temperature and Humidity side by side)
-        # Left Box: Temperature
+        # Left Box: Temperature (transparent, 1px border, 10px padding bounds)
         self.temp_box = ctk.CTkFrame(
             self,
             width=660,
             height=124,
-            fg_color="#FFFFFF",
-            border_width=1.5,
+            fg_color="transparent",
+            border_width=1,
             border_color=COLOR_MILO,
-            corner_radius=15
+            corner_radius=0
         )
         self.temp_box.place(x=40, y=230)
         
         self.temp_icon_label = ctk.CTkLabel(self.temp_box, text="")
-        self.temp_icon_label.place(x=20, y=22)
+        self.temp_icon_label.place(x=10, y=60)
         
         self.temp_title_label = ctk.CTkLabel(
             self.temp_box,
             text="Temperature",
             text_color=COLOR_CHOCOLATE,
-            font=(self.font_family, 14, "bold"),
+            font=(self.font_family, 22, "bold"),
             anchor="w"
         )
-        self.temp_title_label.place(x=120, y=20)
+        self.temp_title_label.place(x=10, y=10)
         
         self.temp_status_label = ctk.CTkLabel(
             self.temp_box,
@@ -190,7 +192,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             font=(self.font_family, 16, "bold"),
             anchor="w"
         )
-        self.temp_status_label.place(x=120, y=50)
+        self.temp_status_label.place(x=44, y=57)
         
         self.temp_val_label = ctk.CTkLabel(
             self.temp_box,
@@ -199,7 +201,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             font=(self.font_family, 42, "bold"),
             anchor="w"
         )
-        self.temp_val_label.place(x=420, y=10)
+        self.temp_val_label.place(x=650, y=45, anchor="ne")
         
         self.temp_unit_label = ctk.CTkLabel(
             self.temp_box,
@@ -208,39 +210,39 @@ class CoffeeRecommenderApp(ctk.CTk):
             font=(self.font_family, 12, "bold"),
             anchor="w"
         )
-        self.temp_unit_label.place(x=420, y=75)
+        self.temp_unit_label.place(x=650, y=15, anchor="ne")
         
-        # Right Box: Humidity
+        # Right Box: Humidity (transparent, 1px border, 10px padding bounds)
         self.humid_box = ctk.CTkFrame(
             self,
             width=660,
             height=124,
-            fg_color="#FFFFFF",
-            border_width=1.5,
+            fg_color="transparent",
+            border_width=1,
             border_color=COLOR_MILO,
-            corner_radius=15
+            corner_radius=0
         )
         self.humid_box.place(x=740, y=230)
         
-        # Load Humid icon
+        # Load Humid icon (with size 24x24 next to status text)
         humid_icon_path = os.path.join("assets", "icons", "Humid-icon.png")
         if os.path.exists(humid_icon_path):
             img_pil = Image.open(humid_icon_path)
-            ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(50, 60))
+            ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(24, 24))
             self.humid_icon_label = ctk.CTkLabel(self.humid_box, image=ctk_icon, text="")
-            self.humid_icon_label.place(x=35, y=30)
+            self.humid_icon_label.place(x=10, y=60)
         else:
             self.humid_icon_label = ctk.CTkLabel(self.humid_box, text="")
-            self.humid_icon_label.place(x=20, y=22)
+            self.humid_icon_label.place(x=10, y=60)
             
         self.humid_title_label = ctk.CTkLabel(
             self.humid_box,
             text="Humidity",
             text_color=COLOR_CHOCOLATE,
-            font=(self.font_family, 14, "bold"),
+            font=(self.font_family, 22, "bold"),
             anchor="w"
         )
-        self.humid_title_label.place(x=120, y=20)
+        self.humid_title_label.place(x=10, y=10)
         
         self.humid_status_label = ctk.CTkLabel(
             self.humid_box,
@@ -249,7 +251,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             font=(self.font_family, 16, "bold"),
             anchor="w"
         )
-        self.humid_status_label.place(x=120, y=50)
+        self.humid_status_label.place(x=44, y=57)
         
         self.humid_val_label = ctk.CTkLabel(
             self.humid_box,
@@ -258,7 +260,7 @@ class CoffeeRecommenderApp(ctk.CTk):
             font=(self.font_family, 42, "bold"),
             anchor="w"
         )
-        self.humid_val_label.place(x=420, y=10)
+        self.humid_val_label.place(x=650, y=45, anchor="ne")
         
         self.humid_unit_label = ctk.CTkLabel(
             self.humid_box,
@@ -267,19 +269,18 @@ class CoffeeRecommenderApp(ctk.CTk):
             font=(self.font_family, 12, "bold"),
             anchor="w"
         )
-        self.humid_unit_label.place(x=420, y=75)
+        self.humid_unit_label.place(x=650, y=15, anchor="ne")
         
-        # 3. Recommendations Title
+        # 3. Recommendations Title (hidden as requested)
         self.recommend_title = ctk.CTkLabel(
             self,
-            text="Rekomendasi Kopi Hari Ini",
+            text="",
             text_color=COLOR_CHOCOLATE,
             font=(self.font_family, 20, "bold"),
             anchor="w"
         )
-        self.recommend_title.place(x=40, y=380)
         
-        # 4. Recommendation Cards placeholders (horizontal layout)
+        # 4. Recommendation Cards placeholders (horizontal layout, transparent, 1px border, 0 corner radius)
         self.card_x = [40, 506, 972]
         self.card_widgets = []
         
@@ -288,10 +289,10 @@ class CoffeeRecommenderApp(ctk.CTk):
                 self,
                 width=426,
                 height=560,
-                fg_color="#FFFFFF",
-                border_width=2,
+                fg_color="transparent",
+                border_width=1,
                 border_color=COLOR_MILO,
-                corner_radius=15
+                corner_radius=0
             )
             card.place(x=self.card_x[i], y=420)
             
@@ -302,7 +303,7 @@ class CoffeeRecommenderApp(ctk.CTk):
                 text_color=COLOR_CHOCOLATE,
                 font=(self.font_family, 14, "italic")
             )
-            lbl.place(x=120, y=260)
+            lbl.place(relx=0.5, rely=0.5, anchor="center")
             
             self.card_widgets.append((card, None, None, None)) # (frame, img_lbl, title_lbl, desc_lbl)
             
@@ -330,20 +331,47 @@ class CoffeeRecommenderApp(ctk.CTk):
         self.time_label.configure(text=now.strftime("%I:%M %p")) # e.g. 06:00 PM
         self.date_label.configure(text=f"{day_name}, {now.day} {month_name} {now.year}")
         
-        # Greeting check
+        # Greeting check:
+        # jika dibawah jam 12 siang maka "Good Morning" (0 <= hour < 12)
+        # jika diatas jam 12 siang dan dibawah jam 6 sore "Good Afternoon" (12 <= hour < 18)
+        # jika diatas jam 6 sore hingga jam 12 malam maka "Good Evening" (18 <= hour < 24)
         hour = now.hour
-        if 5 <= hour < 12:
+        if hour < 12:
             greeting = "Good Morning"
-        elif 12 <= hour < 17:
+        elif 12 <= hour < 18:
             greeting = "Good Afternoon"
-        elif 17 <= hour < 21:
-            greeting = "Good Evening"
         else:
-            greeting = "Hey There"
+            greeting = "Good Evening"
             
         self.greeting_label.configure(text=greeting)
         
         self.after(1000, self.update_time)
+
+    def on_refresh_click(self):
+        self.animate_refresh_rotation()
+        self.refresh_data_async()
+
+    def animate_refresh_rotation(self):
+        refresh_icon_path = os.path.join("assets", "icons", "refresh-icon.png")
+        if not os.path.exists(refresh_icon_path):
+            return
+        
+        try:
+            pil_img = Image.open(refresh_icon_path)
+            
+            def rotate_step(angle):
+                if angle <= 360:
+                    rotated_pil = pil_img.rotate(-angle, resample=Image.BICUBIC)
+                    ctk_img = ctk.CTkImage(light_image=rotated_pil, dark_image=rotated_pil, size=(24, 28))
+                    self.refresh_btn.configure(image=ctk_img)
+                    self.after(15, lambda: rotate_step(angle + 20))
+                else:
+                    final_ctk = ctk.CTkImage(light_image=pil_img, dark_image=pil_img, size=(24, 28))
+                    self.refresh_btn.configure(image=final_ctk)
+                    
+            rotate_step(0)
+        except Exception as e:
+            print(f"Error during refresh animation: {e}")
         
     def refresh_data_async(self):
         """
@@ -400,7 +428,8 @@ class CoffeeRecommenderApp(ctk.CTk):
         
         if os.path.exists(icon_path):
             img_pil = Image.open(icon_path)
-            ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(80, 80))
+            # Size adjusted to match equal height below the title
+            ctk_icon = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(24, 24))
             self.temp_icon_label.configure(image=ctk_icon)
         
         # 3. Update Humidity Box
@@ -425,36 +454,35 @@ class CoffeeRecommenderApp(ctk.CTk):
             if i < len(recs):
                 data = recs[i]
                 
-                # Title
+                # Title (Larger by 4px, aligned with image)
                 title_lbl = ctk.CTkLabel(
                     card_frame,
                     text=data["name"],
                     text_color=COLOR_CHOCOLATE,
-                    font=(self.font_family, 20, "bold"),
+                    font=(self.font_family, 24, "bold"),
                     anchor="w"
                 )
-                title_lbl.place(x=20, y=15)
+                title_lbl.place(x=63, y=15)
                 
-                # Image
+                # Image (Portrait ratio 3:4, size 300x400, centered x=63)
                 img_path = os.path.join("assets", "images", data["image"])
                 if os.path.exists(img_path):
                     img_pil = Image.open(img_path)
-                    # Resize proportionally to fit the card
-                    ctk_img = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(386, 270))
+                    ctk_img = ctk.CTkImage(light_image=img_pil, dark_image=img_pil, size=(300, 400))
                     img_lbl = ctk.CTkLabel(card_frame, image=ctk_img, text="")
-                    img_lbl.place(x=20, y=55)
+                    img_lbl.place(x=63, y=60)
                 else:
                     img_lbl = None
                 
-                # Rating Badge
+                # Rating Badge (Sharp corners, aligned with image)
                 rating_badge = ctk.CTkFrame(
                     card_frame,
                     width=90,
                     height=32,
                     fg_color=COLOR_COOL_BLUE,
-                    corner_radius=6
+                    corner_radius=0
                 )
-                rating_badge.place(x=20, y=335)
+                rating_badge.place(x=63, y=475)
                 
                 rating_lbl = ctk.CTkLabel(
                     rating_badge,
@@ -464,20 +492,20 @@ class CoffeeRecommenderApp(ctk.CTk):
                 )
                 rating_lbl.place(relx=0.5, rely=0.5, anchor="center")
                 
-                # Category tags row
-                tags_frame = ctk.CTkFrame(card_frame, height=30, width=386, fg_color="transparent")
-                tags_frame.place(x=20, y=375)
+                # Category tags row (Width 300, aligned with image)
+                tags_frame = ctk.CTkFrame(card_frame, height=30, width=300, fg_color="transparent")
+                tags_frame.place(x=63, y=515)
                 
-                # Draw category pill
+                # Draw category pill (Sharp corners, 1px border)
                 tag_pill = ctk.CTkFrame(
                     tags_frame,
                     height=28,
                     fg_color="transparent",
-                    border_width=1.5,
+                    border_width=1,
                     border_color=COLOR_MILO,
-                    corner_radius=6
+                    corner_radius=0
                 )
-                tag_pill.pack(side="left", padx=(0, 5))
+                tag_pill.pack(side="left", padx=(0, 20)) # Gap between categories set to 20px
                 
                 tag_lbl = ctk.CTkLabel(
                     tag_pill,
@@ -502,11 +530,11 @@ class CoffeeRecommenderApp(ctk.CTk):
                         tags_frame,
                         height=28,
                         fg_color="transparent",
-                        border_width=1.5,
+                        border_width=1,
                         border_color=COLOR_MILO,
-                        corner_radius=6
+                        corner_radius=0
                     )
-                    tag_pill2.pack(side="left", padx=(0, 5))
+                    tag_pill2.pack(side="left", padx=(0, 20)) # Gap between categories set to 20px
                     
                     tag_lbl2 = ctk.CTkLabel(
                         tag_pill2,
@@ -517,20 +545,8 @@ class CoffeeRecommenderApp(ctk.CTk):
                     )
                     tag_lbl2.pack(fill="both", expand=True)
                 
-                # Description
-                desc_lbl = ctk.CTkLabel(
-                    card_frame,
-                    text=data["description"],
-                    text_color=COLOR_CHOCOLATE,
-                    font=(self.font_family, 11),
-                    justify="left",
-                    anchor="nw",
-                    wraplength=380
-                )
-                desc_lbl.place(x=20, y=415)
-                
-                # Keep references
-                self.card_widgets[i] = (card_frame, img_lbl, title_lbl, desc_lbl)
+                # Keep references (description hidden/removed as requested)
+                self.card_widgets[i] = (card_frame, img_lbl, title_lbl, None)
                 
         # Update Footer Timestamp
         now = datetime.datetime.now().strftime("%I:%M:%S %p")
