@@ -560,18 +560,41 @@ class CoffeeRecommenderApp(ctk.CTk):
                 tags_frame = ctk.CTkFrame(card_frame, height=35, width=433, fg_color="transparent")
                 tags_frame.place(x=10, y=550)
                 
-                # Determine tags
-                coffee_name = data["name"]
+                # Determine tags dynamically
+                coffee_name = data.get("name", "")
+                cat = data.get("category", "").capitalize()
+                temp_type = data.get("temp_type", "hot")
+                
                 tags = coffee_tags.get(coffee_name)
                 if not tags:
-                    cat = data["category"].capitalize()
                     tags = [cat]
-                    if cat in ["Sweet", "Creamy"]:
-                        tags.append("Foamy" if data["temp_type"] == "hot" else "Fresh")
+                    if cat == "Spicy":
+                        tags.extend(["Focus", "Fresh"])
+                    elif cat == "Creamy":
+                        if temp_type == "hot":
+                            tags.extend(["Sweet", "Foamy"])
+                        else:
+                            tags.extend(["Focus", "Fresh"])
                     elif cat == "Bold":
                         tags.append("Focus")
+                    elif cat == "Foamy":
+                        if temp_type == "hot":
+                            tags.append("Sweet")
+                        else:
+                            tags.extend(["Focus", "Fresh"])
+                    elif cat == "Sweet":
+                        tags.append("Foamy")
+                    elif cat == "Fresh":
+                        if "Nitro" in coffee_name or "Americano" in coffee_name:
+                            tags.insert(0, "Focus")
+                        else:
+                            tags.append("Sweet")
                     else:
                         tags.append("Sweet" if "Susu" in coffee_name or "Macchiato" in coffee_name else "Balance")
+                
+                # Clean up: unique tags, limited to max 3
+                seen = set()
+                tags = [x for x in tags if not (x in seen or seen.add(x))][:3]
                 
                 for tag in tags:
                     tag_pill = ctk.CTkButton(
