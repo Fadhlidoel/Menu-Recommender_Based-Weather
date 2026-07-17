@@ -108,7 +108,7 @@ def get_current_location():
                     city = data.get("city", "") or data.get("locality", "")
                 
                 country = data.get("countryName", "Indonesia")
-                display_name = f"[{city}, {province}]"
+                display_name = f"{city}, {province}"
                 print(f"GPS Location resolved: {display_name} ({lat}, {lon})")
                 
                 return {
@@ -121,7 +121,7 @@ def get_current_location():
         except Exception as e:
             print(f"GPS Geocoding failed: {e}")
             # Within GPS fallback: output formatted coordinates
-            display_name = f"[{lat:.4f}, {lon:.4f}]"
+            display_name = f"{lat:.4f}, {lon:.4f}"
             return {
                 "lat": lat,
                 "lon": lon,
@@ -141,7 +141,7 @@ def get_current_location():
                 city = data.get("city", "")
                 province = data.get("regionName", "")
                 country = data.get("country", "")
-                display_name = f"[{city}, {province}]" if city and province else f"[{city or province or country}]"
+                display_name = f"{city}, {province}" if city and province else f"{city or province or country}"
                 print(f"IP Location resolved: {display_name} ({lat}, {lon})")
                 return {
                     "lat": lat,
