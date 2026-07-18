@@ -533,12 +533,14 @@ code {
 
 .category-pill {
   background: transparent;
-  border: none;
-  padding: 0;
+  border: 1px solid rgba(239, 235, 224, 0.3);
+  padding: 4px 8px;
   border-radius: 0;
   color: var(--light-cream);
-  font-size: 0.85rem;
-  font-weight: 400;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
 }
 
 .condition-tag {
@@ -797,13 +799,15 @@ code {
 
 .menu-card-category-pill {
   background: transparent;
-  border: none;
+  border: 1px solid rgba(239, 235, 224, 0.3);
   color: var(--light-cream);
-  padding: 0;
+  padding: 5px 10px;
   border-radius: 0;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-family: var(--font-sans);
-  font-weight: 400;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
 }
 
 .btn-card-configure {

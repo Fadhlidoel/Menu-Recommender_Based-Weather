@@ -30,7 +30,7 @@
       "temp_type": "warm",
       "image": "iced_latte.png",
       "rating": 4.8,
-      "category": "Foamy"
+      "category": "Foamy, Sweet"
     },
     "vietnamese_drip": {
       "name": "Kopi Susu Vietnam",
@@ -99,30 +99,57 @@
   },
   "weather_rules": {
     "rainy_stormy": {
-      "conditions": ["rainy", "stormy"],
+      "conditions": [
+        "rainy",
+        "stormy"
+      ],
       "temp_max": 22,
-      "recommendations": ["ginger_coffee", "cafe_mocha", "espresso"]
+      "recommendations": [
+        "ginger_coffee",
+        "cafe_mocha",
+        "espresso"
+      ]
     },
     "snowy_very_cold": {
-      "conditions": ["snowy"],
+      "conditions": [
+        "snowy"
+      ],
       "temp_max": 15,
-      "recommendations": ["espresso", "ginger_coffee", "cappuccino"]
+      "recommendations": [
+        "espresso",
+        "ginger_coffee",
+        "cappuccino"
+      ]
     },
     "hot_humid": {
       "conditions": [],
       "temp_min": 28,
       "humidity_min": 70,
-      "recommendations": ["iced_americano", "cold_brew", "coconut_iced_coffee"]
+      "recommendations": [
+        "iced_americano",
+        "cold_brew",
+        "coconut_iced_coffee"
+      ]
     },
     "hot_dry": {
       "conditions": [],
-      "temp_min": 28,
       "humidity_max": 70,
-      "recommendations": ["affogato", "iced_caramel_macchiato", "cold_brew"]
+      "recommendations": [
+        "affogato",
+        "cold_brew",
+        "cappuccino"
+      ],
+      "temp_min": 28
     },
     "mild_balanced": {
-      "conditions": ["cloudy"],
-      "recommendations": ["flat_white", "vietnamese_drip", "spanish_latte"]
+      "conditions": [
+        "cloudy"
+      ],
+      "recommendations": [
+        "flat_white",
+        "vietnamese_drip",
+        "spanish_latte"
+      ]
     }
   }
 }
