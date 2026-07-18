@@ -2,7 +2,7 @@ import os
 import json
 import uuid
 from functools import wraps
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, render_template
 from flask_cors import CORS
 from PIL import Image
 
@@ -225,6 +225,10 @@ def serve_image(filename):
 @app.route('/api/health', methods=['GET'])
 def health_check():
     return jsonify({'status': 'ok', 'service': 'admin-api'}), 200
+
+@app.route('/', methods=['GET'])
+def admin_dashboard():
+    return render_template('index.html')
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)

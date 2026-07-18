@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard Coffee DS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+  <!-- Full Screen Verification (admin-validation) -->
+  <div id="auth-container" class="auth-container">
+    <div class="auth-left">
+      <h1 id="auth-greeting" class="auth-greeting-text">Morning,<br>Admin</h1>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-wrapper">
+        <h2 class="auth-subtitle">Enter Password</h2>
+        <div class="auth-input-container">
+          <input id="password-input" type="password" placeholder="....." autofocus>
+        </div>
+        <button id="verify-btn" class="btn-verify" type="button">Verify</button>
+        <p id="auth-status" class="auth-status-text">Belum terverifikasi.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Container (hidden by default until verified) -->
+  <div id="dashboard-container" class="dashboard-container is-hidden">
+    <!-- Sidebar / Navbar (matching Figma Navbar [620:657]) -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+          <line x1="6" y1="1" x2="6" y2="4"></line>
+          <line x1="10" y1="1" x2="10" y2="4"></line>
+          <line x1="14" y1="1" x2="14" y2="4"></line>
+        </svg>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#menu-section" class="nav-item active" title="Kelola Menu Kopi">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </a>
+        <a href="#weather-section" class="nav-item" title="Konfigurasi Cuaca">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="logout-btn" title="Logout">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="page-header">
+        <h1 id="dashboard-greeting" class="dashboard-greeting-text">Morning, Admin</h1>
+        <p>Kelola menu kopi dan konfigurasi rekomendasi berbasis cuaca.</p>
+      </header>
+
+      <section class="content-grid" id="dashboard-content">
+        <!-- Card 1: Kelola Menu Kopi -->
+        <section class="card" id="menu-section">
+          <div class="card-header">
+            <h2>Kelola Menu Kopi</h2>
+          </div>
+          <form id="menu-form" class="form-grid">
+            <div class="form-row">
+              <label>
+                ID Menu
+                <input name="id" type="text" required placeholder="contoh: kopi_susu">
+              </label>
+              <label>
+                Nama Menu
+                <input name="name" type="text" required placeholder="Nama menu">
+              </label>
+            </div>
+            <label class="full-width">
+              Deskripsi
+              <textarea name="description" rows="3" required placeholder="Deskripsi singkat menu"></textarea>
+            </label>
+            <div class="form-row">
+              <label>
+                Jenis Suhu
+                <select name="temp_type" required>
+                  <option value="hot">Hot</option>
+                  <option value="warm">Warm</option>
+                  <option value="cold">Cold</option>
+                </select>
+              </label>
+              <label>
+                Rating
+                <input name="rating" type="number" step="0.1" min="0" max="5" required placeholder="0.0 - 5.0">
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                Kategori
+                <input name="category" type="text" required placeholder="contoh: Sweet">
+              </label>
+              <label>
+                Nama File Gambar
+                <input name="image" type="text" placeholder="contoh: coffee_hot.png">
+              </label>
+            </div>
+            <label class="full-width upload-label">
+              <span>Upload Gambar Baru (opsional)</span>
+              <input id="image-upload-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            </label>
+            <div class="button-row full-width font-sans">
+              <button class="btn btn-primary" type="submit">Simpan Menu</button>
+              <button id="menu-reset-btn" class="btn" type="button">Reset Form</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nama</th>
+                  <th>Rating</th>
+                  <th>Kategori</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="menu-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Card 2: Konfigurasi Cuaca -->
+        <section class="card" id="weather-section">
+          <div class="card-header">
+            <h2>Konfigurasi Cuaca</h2>
+          </div>
+          <form id="weather-form" class="form-grid">
+            <div class="form-row">
+              <label>
+                Rule Key
+                <input name="rule_key" type="text" required placeholder="contoh: rainy_stormy">
+              </label>
+              <label>
+                Conditions (pisahkan koma)
+                <input name="conditions" type="text" placeholder="rainy,stormy">
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                Temp Min
+                <input name="temp_min" type="number" step="1" placeholder="contoh: 28">
+              </label>
+              <label>
+                Temp Max
+                <input name="temp_max" type="number" step="1" placeholder="contoh: 22">
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                Humidity Min
+                <input name="humidity_min" type="number" step="1" placeholder="contoh: 70">
+              </label>
+              <label>
+                Humidity Max
+                <input name="humidity_max" type="number" step="1" placeholder="contoh: 65">
+              </label>
+            </div>
+            <label class="full-width">
+              Recommendations (ID menu, pisahkan koma)
+              <input name="recommendations" type="text" required placeholder="espresso,cafe_mocha">
+            </label>
+            <div class="button-row full-width font-sans">
+              <button class="btn btn-primary" type="submit">Simpan Rule</button>
+              <button id="weather-reset-btn" class="btn" type="button">Reset Form</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rule Key</th>
+                  <th>Conditions</th>
+                  <th>Rekomendasi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="weather-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast font-sans"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
