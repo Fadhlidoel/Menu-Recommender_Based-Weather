@@ -16,3 +16,4 @@
 {"id":"int-577a9970","kind":"field_change","created_at":"2026-07-18T01:34:21.6020113Z","actor":"fadhli abdulhaq","issue_id":"coffee-ds-1zu","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
 {"id":"int-8d3606d8","kind":"field_change","created_at":"2026-07-18T02:11:47.0059735Z","actor":"fadhli abdulhaq","issue_id":"coffee-ds-07v","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
 {"id":"int-6e8cc784","kind":"field_change","created_at":"2026-07-18T05:29:13.8642619Z","actor":"fadhli abdulhaq","issue_id":"coffee-ds-07v","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-a84afc30","kind":"field_change","created_at":"2026-07-18T06:12:49.4007153Z","actor":"fadhli abdulhaq","issue_id":"coffee-ds-i9w","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}

@@ -1,4 +1,18 @@
-/* Design System for Coffee DS Admin Dashboard */
+@font-face {
+  font-family: 'Noto Serif JP';
+  font-weight: 400;
+  font-style: normal;
+  src: url('/assets/fonts/NotoSerifJP-Regular.otf') format('opentype'),
+       url('/assets/fonts/NotoSerifJP-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Noto Serif JP';
+  font-weight: 700;
+  font-style: normal;
+  src: url('/assets/fonts/NotoSerifJP-Bold.otf') format('opentype'),
+       url('/assets/fonts/NotoSerifJP-Bold.ttf') format('truetype');
+}
 
 :root {
   --bg-dark: #484149;       /* Deep chocolate */
@@ -11,15 +25,17 @@
   --border-color: rgba(239, 235, 224, 0.15);
   
   --font-main: 'Noto Serif JP', 'Segoe UI', serif;
-  --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-sans: 'Noto Serif JP', 'Segoe UI', serif;
   
   --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  --shadow-premium: 0 10px 40px rgba(0, 0, 0, 0.25);
-  --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.15);
+  --shadow-premium: none;
+  --shadow-subtle: none;
 }
 
 * {
   box-sizing: border-box;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
 body {
@@ -250,12 +266,12 @@ body {
   color: #e57373;
 }
 
-/* Main Content */
 .main-content {
   flex: 1;
   margin-left: 80px;
   padding: 40px;
-  max-width: 1360px;
+  width: calc(100% - 80px);
+  max-width: 100%;
 }
 
 .page-header {
@@ -299,10 +315,7 @@ body {
   transition: var(--transition);
 }
 
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
-}
+/* .card:hover removed */
 
 .card h2 {
   font-family: var(--font-main);
@@ -486,9 +499,7 @@ tr {
   transition: var(--transition);
 }
 
-tr:hover td {
-  background: rgba(255, 255, 255, 0.02);
-}
+/* tr:hover td removed */
 
 code {
   font-family: Consolas, Monaco, monospace;
@@ -653,10 +664,7 @@ code {
   transition: var(--transition);
 }
 
-.recom-summary-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-milo);
-}
+/* .recom-summary-card:hover removed */
 
 .recom-summary-header {
   font-family: var(--font-main);
@@ -725,11 +733,7 @@ code {
   box-shadow: var(--shadow-subtle);
 }
 
-.menu-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent-milo);
-  box-shadow: var(--shadow-premium);
-}
+/* .menu-card:hover removed */
 
 .menu-card-title {
   font-family: var(--font-main);
@@ -755,9 +759,7 @@ code {
   transition: transform 0.5s ease;
 }
 
-.menu-card:hover .menu-card-img {
-  transform: scale(1.05);
-}
+/* .menu-card:hover .menu-card-img removed */
 
 .menu-card-rating-cate {
   display: flex;
@@ -818,9 +820,7 @@ code {
   transition: var(--transition);
 }
 
-.recom-card:hover {
-  border-color: var(--accent-milo);
-}
+/* .recom-card:hover removed */
 
 .recom-card-header {
   display: flex;

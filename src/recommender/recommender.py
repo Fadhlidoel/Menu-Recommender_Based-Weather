@@ -36,27 +36,32 @@ def get_coffee_recommendations(temp, humidity, weather_icon):
         humidity_min = rule.get("humidity_min")
         humidity_max = rule.get("humidity_max")
         
-        # If the rule is based on hot weather (temp_min is defined)
+        # 1. Condition check
+        cond_match = weather_icon in conditions if conditions else False
+        
+        # 2. Temp range check
+        temp_match = True
         if temp_min is not None:
-            temp_match = temp >= temp_min
-            humidity_match = True
-            if humidity_min is not None:
-                humidity_match = humidity > humidity_min
-            elif humidity_max is not None:
-                humidity_match = humidity <= humidity_max
+            temp_match = temp_match and (temp >= temp_min)
+        if temp_max is not None:
+            temp_match = temp_match and (temp <= temp_max)
+            
+        # 3. Humidity range check
+        humidity_match = True
+        if humidity_min is not None:
+            humidity_match = humidity_match and (humidity >= humidity_min)
+        if humidity_max is not None:
+            humidity_match = humidity_match and (humidity <= humidity_max)
+            
+        # If the rule has no temperature/humidity constraints
+        if temp_min is None and temp_max is None and humidity_min is None and humidity_max is None:
+            return cond_match
+            
+        # If conditions are defined along with bounds, match if conditions match OR bounds match
+        if conditions:
+            return cond_match or (temp_match and humidity_match)
+        else:
             return temp_match and humidity_match
-            
-        # If the rule is based on cold/rainy/snowy weather (temp_max is defined) or specific conditions are set
-        if temp_max is not None or conditions:
-            cond_match = weather_icon in conditions if conditions else False
-            temp_match = temp < temp_max if temp_max is not None else False
-            
-            # If it's a rule like mild_balanced which only has conditions
-            if temp_max is None:
-                return cond_match
-            return cond_match or temp_match
-            
-        return False
 
     # Evaluate rules in order defined in config
     for rule_key, rule in weather_rules.items():

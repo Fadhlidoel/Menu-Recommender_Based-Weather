@@ -557,40 +557,48 @@ class CoffeeRecommenderApp(ctk.CTk):
                 rating_lbl.pack(fill="both", expand=True)
                 
                 # Relation (Category tags row)
-                tags_frame = ctk.CTkFrame(card_frame, height=35, width=433, fg_color="transparent")
+                tags_frame = ctk.CTkFrame(card_frame, height=35, width=433, fg_color="transparent", corner_radius=0)
                 tags_frame.place(x=10, y=550)
                 
                 # Determine tags dynamically
                 coffee_name = data.get("name", "")
-                cat = data.get("category", "").capitalize()
+                cat_str = data.get("category", "")
+                if isinstance(cat_str, list):
+                    cats = [c.strip().capitalize() for c in cat_str if c.strip()]
+                elif isinstance(cat_str, str):
+                    cats = [c.strip().capitalize() for c in cat_str.split(",") if c.strip()]
+                else:
+                    cats = []
                 temp_type = data.get("temp_type", "hot")
                 
                 tags = coffee_tags.get(coffee_name)
                 if not tags:
-                    tags = [cat]
-                    if cat == "Spicy":
-                        tags.extend(["Focus", "Fresh"])
-                    elif cat == "Creamy":
-                        if temp_type == "hot":
-                            tags.extend(["Sweet", "Foamy"])
-                        else:
+                    tags = list(cats)
+                    if cats:
+                        primary_cat = cats[0]
+                        if primary_cat == "Spicy":
                             tags.extend(["Focus", "Fresh"])
-                    elif cat == "Bold":
-                        tags.append("Focus")
-                    elif cat == "Foamy":
-                        if temp_type == "hot":
-                            tags.append("Sweet")
+                        elif primary_cat == "Creamy":
+                            if temp_type == "hot":
+                                tags.extend(["Sweet", "Foamy"])
+                            else:
+                                tags.extend(["Focus", "Fresh"])
+                        elif primary_cat == "Bold":
+                            tags.append("Focus")
+                        elif primary_cat == "Foamy":
+                            if temp_type == "hot":
+                                tags.append("Sweet")
+                            else:
+                                tags.extend(["Focus", "Fresh"])
+                        elif primary_cat == "Sweet":
+                            tags.append("Foamy")
+                        elif primary_cat == "Fresh":
+                            if "Nitro" in coffee_name or "Americano" in coffee_name:
+                                tags.insert(0, "Focus")
+                            else:
+                                tags.append("Sweet")
                         else:
-                            tags.extend(["Focus", "Fresh"])
-                    elif cat == "Sweet":
-                        tags.append("Foamy")
-                    elif cat == "Fresh":
-                        if "Nitro" in coffee_name or "Americano" in coffee_name:
-                            tags.insert(0, "Focus")
-                        else:
-                            tags.append("Sweet")
-                    else:
-                        tags.append("Sweet" if "Susu" in coffee_name or "Macchiato" in coffee_name else "Balance")
+                            tags.append("Sweet" if "Susu" in coffee_name or "Macchiato" in coffee_name else "Balance")
                 
                 # Clean up: unique tags, limited to max 3
                 seen = set()

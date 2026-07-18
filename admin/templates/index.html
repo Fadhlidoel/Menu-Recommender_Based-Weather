@@ -191,8 +191,18 @@
         </div>
         <div class="form-row">
           <label>
-            Kategori
-            <input name="category" id="menu-category-input" type="text" required placeholder="contoh: Sweet">
+            Kategori 1
+            <input name="category1" id="menu-category1-input" type="text" required placeholder="contoh: Spicy">
+          </label>
+          <label>
+            Kategori 2 (opsional)
+            <input name="category2" id="menu-category2-input" type="text" placeholder="contoh: Creamy">
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Kategori 3 (opsional)
+            <input name="category3" id="menu-category3-input" type="text" placeholder="contoh: Bold">
           </label>
           <label>
             Nama File Gambar
@@ -258,6 +268,27 @@
           <select id="recom-select-3" required class="recom-select">
             <!-- Render options dynamically -->
           </select>
+        </div>
+        
+        <div class="form-row" style="margin-top: 15px;">
+          <label>
+            Min Temp (°C)
+            <input type="number" id="recom-temp-min" placeholder="contoh: 15" step="0.1">
+          </label>
+          <label>
+            Max Temp (°C)
+            <input type="number" id="recom-temp-max" placeholder="contoh: 28" step="0.1">
+          </label>
+        </div>
+        <div class="form-row" style="margin-top: 15px; margin-bottom: 15px;">
+          <label>
+            Min Humidity (%)
+            <input type="number" id="recom-humid-min" placeholder="contoh: 40" min="0" max="100">
+          </label>
+          <label>
+            Max Humidity (%)
+            <input type="number" id="recom-humid-max" placeholder="contoh: 80" min="0" max="100">
+          </label>
         </div>
         
         <div class="modal-footer">

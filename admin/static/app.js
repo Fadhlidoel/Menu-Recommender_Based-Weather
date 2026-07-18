@@ -48,7 +48,9 @@ const ui = {
   menuDescInput: document.getElementById("menu-desc-input"),
   menuTempInput: document.getElementById("menu-temp-input"),
   menuRatingInput: document.getElementById("menu-rating-input"),
-  menuCategoryInput: document.getElementById("menu-category-input"),
+  menuCategory1Input: document.getElementById("menu-category1-input"),
+  menuCategory2Input: document.getElementById("menu-category2-input"),
+  menuCategory3Input: document.getElementById("menu-category3-input"),
   menuImageInput: document.getElementById("menu-image-input"),
   menuImageUpload: document.getElementById("menu-modal-image-upload"),
   deleteMenuModalBtn: document.getElementById("btn-delete-menu-modal"),
@@ -70,6 +72,10 @@ const ui = {
   recomSelect1: document.getElementById("recom-select-1"),
   recomSelect2: document.getElementById("recom-select-2"),
   recomSelect3: document.getElementById("recom-select-3"),
+  recomTempMin: document.getElementById("recom-temp-min"),
+  recomTempMax: document.getElementById("recom-temp-max"),
+  recomHumidMin: document.getElementById("recom-humid-min"),
+  recomHumidMax: document.getElementById("recom-humid-max"),
   cancelRecomModalBtn: document.getElementById("btn-cancel-recom-modal"),
   closeRecomModalBtn: document.getElementById("btn-close-recom-modal")
 };
@@ -177,12 +183,17 @@ function renderLayer1() {
       .map(([key, rule]) => weatherKeyMap[key] || key);
 
     const rulesStr = matchingRules.length > 0 ? matchingRules.join(", ") : "-";
+    const categoryPillsHtml = (coffee.category || "").split(",")
+      .map(c => c.trim())
+      .filter(Boolean)
+      .map(c => `<span class="category-pill">${c}</span>`)
+      .join(" ");
 
     return `
       <tr>
         <td class="font-serif" style="font-weight: 600;">${coffee.name}</td>
         <td><code>${coffee.id}</code></td>
-        <td><span class="category-pill">${coffee.category}</span></td>
+        <td>${categoryPillsHtml}</td>
         <td><span class="condition-tag">${rulesStr}</span></td>
       </tr>
     `;
@@ -212,9 +223,32 @@ function renderLayer1() {
       `;
     }).join("");
 
+    // Calculate temp and humidity ranges
+    let tempInfo = "-";
+    if (rule.temp_min !== undefined && rule.temp_max !== undefined) {
+      tempInfo = `${rule.temp_min} - ${rule.temp_max}°C`;
+    } else if (rule.temp_min !== undefined) {
+      tempInfo = `>= ${rule.temp_min}°C`;
+    } else if (rule.temp_max !== undefined) {
+      tempInfo = `<= ${rule.temp_max}°C`;
+    }
+
+    let humidInfo = "-";
+    if (rule.humidity_min !== undefined && rule.humidity_max !== undefined) {
+      humidInfo = `${rule.humidity_min} - ${rule.humidity_max}%`;
+    } else if (rule.humidity_min !== undefined) {
+      humidInfo = `>= ${rule.humidity_min}%`;
+    } else if (rule.humidity_max !== undefined) {
+      humidInfo = `<= ${rule.humidity_max}%`;
+    }
+
     return `
       <div class="recom-summary-card">
         <div class="recom-summary-header">${niceWeatherName}</div>
+        <div class="recom-summary-weather-info" style="font-size: 0.85rem; color: var(--accent-milo); margin-top: -12px; margin-bottom: 12px; font-family: var(--font-sans);">
+          <div>Temp: ${tempInfo}</div>
+          <div>Humidity: ${humidInfo}</div>
+        </div>
         <div class="recom-summary-menu-list">
           ${menuItemsHtml}
         </div>
@@ -229,6 +263,12 @@ function renderLayer2() {
   
   ui.menuCardsContainer.innerHTML = items.map(([id, item]) => {
     const imagePath = item.image ? `/assets/images/${item.image}` : '/assets/images/coffee_hot.png';
+    const categoryPillsHtml = (item.category || "").split(",")
+      .map(c => c.trim())
+      .filter(Boolean)
+      .map(c => `<span class="menu-card-category-pill">${c}</span>`)
+      .join(" ");
+
     return `
       <div class="menu-card" data-id="${id}">
         <h4 class="menu-card-title">${item.name}</h4>
@@ -243,7 +283,7 @@ function renderLayer2() {
             <span>${item.rating}/5</span>
           </div>
           <div class="menu-card-categories">
-            <span class="menu-card-category-pill">${item.category}</span>
+            ${categoryPillsHtml}
           </div>
         </div>
         <button class="btn btn-cream btn-card-configure" type="button" data-action="configure-menu" data-id="${id}">Configure</button>
@@ -276,11 +316,34 @@ function renderLayer3() {
       `;
     }).join("");
 
+    // Calculate temp and humidity ranges
+    let tempInfo = "-";
+    if (rule.temp_min !== undefined && rule.temp_max !== undefined) {
+      tempInfo = `${rule.temp_min} - ${rule.temp_max}°C`;
+    } else if (rule.temp_min !== undefined) {
+      tempInfo = `>= ${rule.temp_min}°C`;
+    } else if (rule.temp_max !== undefined) {
+      tempInfo = `<= ${rule.temp_max}°C`;
+    }
+
+    let humidInfo = "-";
+    if (rule.humidity_min !== undefined && rule.humidity_max !== undefined) {
+      humidInfo = `${rule.humidity_min} - ${rule.humidity_max}%`;
+    } else if (rule.humidity_min !== undefined) {
+      humidInfo = `>= ${rule.humidity_min}%`;
+    } else if (rule.humidity_max !== undefined) {
+      humidInfo = `<= ${rule.humidity_max}%`;
+    }
+
     return `
       <div class="recom-card" data-key="${key}">
         <div class="recom-card-header">
           <h4 class="recom-card-title">${niceWeatherName} (${key})</h4>
           <button class="btn btn-cream btn-recom-configure" type="button" data-action="configure-recom" data-key="${key}">Configure</button>
+        </div>
+        <div class="recom-card-weather-info" style="font-size: 0.95rem; color: var(--accent-milo); margin-top: -10px; margin-bottom: 15px; display: flex; gap: 20px; font-family: var(--font-sans);">
+          <span><strong>Temp:</strong> ${tempInfo}</span>
+          <span><strong>Humidity:</strong> ${humidInfo}</span>
         </div>
         <div class="recom-card-menu-list">
           ${menusHtml}
@@ -325,7 +388,12 @@ function openEditMenuModal(id) {
   ui.menuDescInput.value = item.description || "";
   ui.menuTempInput.value = item.temp_type || "hot";
   ui.menuRatingInput.value = item.rating ?? "";
-  ui.menuCategoryInput.value = item.category || "";
+  
+  const cats = (item.category || "").split(",").map(c => c.trim()).filter(Boolean);
+  ui.menuCategory1Input.value = cats[0] || "";
+  ui.menuCategory2Input.value = cats[1] || "";
+  ui.menuCategory3Input.value = cats[2] || "";
+
   ui.menuImageInput.value = item.image || "";
   
   ui.deleteMenuModalBtn.classList.remove("is-hidden");
@@ -374,6 +442,12 @@ function openRecomModal(ruleKey) {
   if (currentRecoms[0]) ui.recomSelect1.value = currentRecoms[0];
   if (currentRecoms[1]) ui.recomSelect2.value = currentRecoms[1];
   if (currentRecoms[2]) ui.recomSelect3.value = currentRecoms[2];
+
+  // Pre-fill weather bounds configuration
+  ui.recomTempMin.value = rule.temp_min !== undefined ? rule.temp_min : "";
+  ui.recomTempMax.value = rule.temp_max !== undefined ? rule.temp_max : "";
+  ui.recomHumidMin.value = rule.humidity_min !== undefined ? rule.humidity_min : "";
+  ui.recomHumidMax.value = rule.humidity_max !== undefined ? rule.humidity_max : "";
 
   ui.recomModal.classList.remove("is-hidden");
 }
@@ -464,6 +538,12 @@ if (ui.menuModalForm) {
   ui.menuModalForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const formData = new FormData(ui.menuModalForm);
+    const cat1 = String(formData.get("category1") || "").trim();
+    const cat2 = String(formData.get("category2") || "").trim();
+    const cat3 = String(formData.get("category3") || "").trim();
+    const categoriesList = [cat1, cat2, cat3].filter(Boolean);
+    const categoryString = categoriesList.join(", ");
+
     const payload = {
       id: String(formData.get("id")).trim(),
       name: String(formData.get("name")).trim(),
@@ -471,7 +551,7 @@ if (ui.menuModalForm) {
       temp_type: String(formData.get("temp_type")).trim(),
       image: String(formData.get("image")).trim(),
       rating: Number(formData.get("rating")),
-      category: String(formData.get("category")).trim()
+      category: categoryString
     };
 
     if (!payload.id || !payload.name) {
@@ -533,10 +613,27 @@ if (ui.recomModalForm) {
 
     // We must preserve other fields of the weather rules like conditions, temp_min etc.
     const existingRule = state.weatherRules[ruleKey] || {};
+    const tempMinVal = ui.recomTempMin.value.trim();
+    const tempMaxVal = ui.recomTempMax.value.trim();
+    const humidMinVal = ui.recomHumidMin.value.trim();
+    const humidMaxVal = ui.recomHumidMax.value.trim();
+
     const payload = {
       ...existingRule,
       recommendations: selectedMenus
     };
+
+    if (tempMinVal !== "") payload.temp_min = Number(tempMinVal);
+    else delete payload.temp_min;
+
+    if (tempMaxVal !== "") payload.temp_max = Number(tempMaxVal);
+    else delete payload.temp_max;
+
+    if (humidMinVal !== "") payload.humidity_min = Number(humidMinVal);
+    else delete payload.humidity_min;
+
+    if (humidMaxVal !== "") payload.humidity_max = Number(humidMaxVal);
+    else delete payload.humidity_max;
 
     try {
       await api(`/api/weather-config/${ruleKey}`, { method: "PUT", body: payload });
