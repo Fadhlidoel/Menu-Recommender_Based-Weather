@@ -4,7 +4,7 @@
       "name": "Kopi Jahe (Ginger Coffee)",
       "description": "Sentuhan jahe hangat dipadu espresso pekat. Sangat cocok menghangatkan tubuh di kala hujan.",
       "temp_type": "hot",
-      "image": "coffee_hot.png",
+      "image": "e0b4871b692648c59b6d7d1a55de562f.png",
       "rating": 4.5,
       "category": "Spicy"
     },
@@ -12,7 +12,7 @@
       "name": "Hot Café Mocha",
       "description": "Perpaduan cokelat premium, espresso, dan susu hangat yang tebal. Teman terbaik saat langit mendung.",
       "temp_type": "hot",
-      "image": "coffee_hot.png",
+      "image": "fef77e37aac0417fb582743bd47d4a81.png",
       "rating": 4.7,
       "category": "Creamy"
     },
@@ -20,7 +20,7 @@
       "name": "Espresso Romano",
       "description": "Espresso pekat dengan sedikit perasan lemon. Memberikan kehangatan dan energi instan.",
       "temp_type": "hot",
-      "image": "coffee_hot.png",
+      "image": "5807a217f453437fb26cec0e9afa60d8.png",
       "rating": 4.6,
       "category": "Bold"
     },
@@ -28,7 +28,7 @@
       "name": "Flat White",
       "description": "Tekstur susu yang sangat halus dengan rasa espresso yang kuat. Cocok untuk cuaca sejuk santai.",
       "temp_type": "warm",
-      "image": "iced_latte.png",
+      "image": "a2b0ddd608484123a79f6e85da54bd59.png",
       "rating": 4.8,
       "category": "Foamy, Sweet"
     },
@@ -36,7 +36,7 @@
       "name": "Kopi Susu Vietnam",
       "description": "Kopi robusta pekat dengan susu kental manis hangat. Memberi energi seimbang di hari berawan.",
       "temp_type": "warm",
-      "image": "iced_latte.png",
+      "image": "458d82378d7c4b45bef0406114ffbdd8.png",
       "rating": 4.5,
       "category": "Sweet"
     },
@@ -44,7 +44,7 @@
       "name": "Spanish Latte",
       "description": "Espresso dengan susu hangat dan sedikit susu kental manis. Manis lembut, cocok menemani sore syahdu.",
       "temp_type": "warm",
-      "image": "307b86e0f1154ec5988e6c9e1b51c855.png",
+      "image": "7d479aadd8b5499a95ec88ef05a85f99.png",
       "rating": 4.6,
       "category": "Creamy"
     },
@@ -52,7 +52,7 @@
       "name": "Iced Americano",
       "description": "Double shot espresso dengan air dingin dan es batu. Sangat menyegarkan dan menghidrasi tubuh yang gerah.",
       "temp_type": "cold",
-      "image": "iced_americano.png",
+      "image": "c269fe46258d4449902cea2a60e0eb16.png",
       "rating": 4.8,
       "category": "Bold"
     },
@@ -60,7 +60,7 @@
       "name": "Nitro Cold Brew",
       "description": "Kopi seduh dingin dengan tekstur selembut sutra. Rendah asam dan ekstra menyegarkan untuk hari yang terik.",
       "temp_type": "cold",
-      "image": "coffee_cold.png",
+      "image": "73657fcbfbfa49ceb825ae5d0c0df5e2.png",
       "rating": 4.9,
       "category": "Fresh"
     },
@@ -68,7 +68,7 @@
       "name": "Coconut Iced Coffee",
       "description": "Espresso disajikan dengan air kelapa segar dan es. Menghilangkan dahaga secara instan di cuaca lembap.",
       "temp_type": "cold",
-      "image": "coffee_cold.png",
+      "image": "5f835a1747f94211a7950d9b64fcb1b6.png",
       "rating": 4.7,
       "category": "Fresh"
     },
@@ -76,7 +76,7 @@
       "name": "Affogato Al Caffe",
       "description": "Satu skup es krim vanilla tenggelam dalam espresso panas. Manis, dingin, dan kental untuk hari yang panas kering.",
       "temp_type": "cold",
-      "image": "coffee_cold.png",
+      "image": "7a5973384d3e4f4ba08314fe6b3bedc2.png",
       "rating": 4.9,
       "category": "Sweet"
     },
@@ -84,7 +84,7 @@
       "name": "Iced Caramel Macchiato",
       "description": "Susu dingin, sirup vanilla, espresso, dan saus caramel. Manis dan menyegarkan di bawah terik matahari.",
       "temp_type": "cold",
-      "image": "iced_macchiato.png",
+      "image": "c207da65e4ed4fe79b884c0dc7f623d7.png",
       "rating": 4.7,
       "category": "Sweet"
     },
@@ -92,7 +92,7 @@
       "name": "Cappuccino Hangat",
       "description": "Espresso dengan foam susu tebal dan taburan bubuk cokelat. Pas untuk pagi hari yang sejuk.",
       "temp_type": "hot",
-      "image": "coffee_hot.png",
+      "image": "e5aab0cc96894053a02efeac085756ed.png",
       "rating": 4.8,
       "category": "Foamy"
     }
