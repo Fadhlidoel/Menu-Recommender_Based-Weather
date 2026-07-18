@@ -1,8 +1,13 @@
 import os
 import json
+import uuid
 from functools import wraps
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+from PIL import Image
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSETS_DIR = os.path.join(BASE_DIR, '..', 'assets', 'images')
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 CORS(app)
@@ -160,6 +165,62 @@ def delete_weather_rule(rule_key):
     del config['weather_rules'][rule_key]
     save_menu_config(config)
     return jsonify({'success': True, 'message': 'Weather rule deleted'}), 200
+
+@app.route('/api/upload/image', methods=['POST'])
+@require_password
+def upload_image():
+    if 'file' not in request.files:
+        return jsonify({'success': False, 'message': 'No file provided'}), 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({'success': False, 'message': 'No file selected'}), 400
+    
+    allowed_extensions = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    if ext not in allowed_extensions:
+        return jsonify({'success': False, 'message': 'Invalid file type'}), 400
+    
+    os.makedirs(ASSETS_DIR, exist_ok=True)
+    
+    unique_filename = f"{uuid.uuid4().hex}.{ext}"
+    filepath = os.path.join(ASSETS_DIR, unique_filename)
+    file.save(filepath)
+    
+    target_ratio = 433.33 / 400
+    try:
+        with Image.open(filepath) as img:
+            width, height = img.size
+            current_ratio = width / height
+            
+            if abs(current_ratio - target_ratio) > 0.01:
+                if current_ratio > target_ratio:
+                    new_width = int(height * target_ratio)
+                    left = (width - new_width) // 2
+                    img = img.crop((left, 0, left + new_width, height))
+                else:
+                    new_height = int(width / target_ratio)
+                    top = (height - new_height) // 2
+                    img = img.crop((0, top, width, top + new_height))
+                
+                img.save(filepath)
+            
+            return jsonify({
+                'success': True,
+                'data': {
+                    'filename': unique_filename,
+                    'path': f'/assets/images/{unique_filename}',
+                    'url': f'/assets/images/{unique_filename}'
+                }
+            }), 200
+    except Exception as e:
+        if os.path.exists(filepath):
+            os.remove(filepath)
+        return jsonify({'success': False, 'message': f'Image processing failed: {str(e)}'}), 500
+
+@app.route('/assets/images/<path:filename>', methods=['GET'])
+def serve_image(filename):
+    return send_from_directory(ASSETS_DIR, filename)
 
 @app.route('/api/health', methods=['GET'])
 def health_check():

@@ -3,8 +3,10 @@ import os
 import sys
 import json
 import time
+import io
 import subprocess
 import requests
+from PIL import Image
 
 class TestAdminAPI(unittest.TestCase):
     @classmethod
@@ -165,6 +167,58 @@ class TestAdminAPI(unittest.TestCase):
         # Verify deleted
         response = requests.get(f"{self.base_url}/weather-config/windy_rule", headers=headers)
         self.assertEqual(response.status_code, 404)
+
+    def test_06_upload_image_unauthorized(self):
+        response = requests.post(f"{self.base_url}/upload/image")
+        self.assertEqual(response.status_code, 401)
+
+    def test_07_upload_image(self):
+        headers = {"Authorization": "Bearer 1506"}
+        
+        img = Image.new('RGB', (800, 600), color='red')
+        img_bytes = io.BytesIO()
+        img.save(img_bytes, format='PNG')
+        img_bytes.seek(0)
+        
+        files = {'file': ('test_image.png', img_bytes, 'image/png')}
+        response = requests.post(f"{self.base_url}/upload/image", files=files, headers=headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+        
+        data = response.json()["data"]
+        self.assertIn("filename", data)
+        self.assertIn("path", data)
+        self.assertTrue(data["filename"].endswith(".png"))
+        
+        assets_dir = os.path.join(self.root_dir, "assets", "images")
+        uploaded_file = os.path.join(assets_dir, data["filename"])
+        self.assertTrue(os.path.exists(uploaded_file))
+        
+        os.remove(uploaded_file)
+
+    def test_08_upload_image_with_crop(self):
+        headers = {"Authorization": "Bearer 1506"}
+        
+        img = Image.new('RGB', (1200, 800), color='blue')
+        img_bytes = io.BytesIO()
+        img.save(img_bytes, format='PNG')
+        img_bytes.seek(0)
+        
+        files = {'file': ('test_wide.png', img_bytes, 'image/png')}
+        response = requests.post(f"{self.base_url}/upload/image", files=files, headers=headers)
+        self.assertEqual(response.status_code, 200)
+        
+        data = response.json()["data"]
+        assets_dir = os.path.join(self.root_dir, "assets", "images")
+        uploaded_file = os.path.join(assets_dir, data["filename"])
+        
+        with Image.open(uploaded_file) as saved_img:
+            width, height = saved_img.size
+            ratio = width / height
+            target_ratio = 433.33 / 400
+            self.assertAlmostEqual(ratio, target_ratio, places=2)
+        
+        os.remove(uploaded_file)
 
 if __name__ == "__main__":
     unittest.main()
