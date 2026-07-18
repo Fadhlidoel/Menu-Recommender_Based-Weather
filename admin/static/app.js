@@ -191,10 +191,10 @@ function renderLayer1() {
 
     return `
       <tr>
-        <td class="font-serif" style="font-weight: 600;">${coffee.name}</td>
-        <td><code>${coffee.id}</code></td>
-        <td>${categoryPillsHtml}</td>
-        <td><span class="condition-tag">${rulesStr}</span></td>
+        <td class="font-serif" style="font-weight: 400;">${coffee.name}</td>
+        <td class="table-cell-id"><code>${coffee.id}</code></td>
+        <td class="table-cell-category">${categoryPillsHtml}</td>
+        <td class="table-cell-rules"><span class="condition-tag">${rulesStr}</span></td>
       </tr>
     `;
   }).join("");
@@ -338,7 +338,7 @@ function renderLayer3() {
     return `
       <div class="recom-card" data-key="${key}">
         <div class="recom-card-header">
-          <h4 class="recom-card-title">${niceWeatherName} (${key})</h4>
+          <h4 class="recom-card-title">${niceWeatherName}</h4>
           <button class="btn btn-cream btn-recom-configure" type="button" data-action="configure-recom" data-key="${key}">Configure</button>
         </div>
         <div class="recom-card-weather-info" style="font-size: 0.95rem; color: var(--accent-milo); margin-top: -10px; margin-bottom: 15px; display: flex; gap: 20px; font-family: var(--font-sans);">

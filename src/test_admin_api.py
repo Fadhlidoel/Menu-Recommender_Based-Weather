@@ -220,5 +220,20 @@ class TestAdminAPI(unittest.TestCase):
         
         os.remove(uploaded_file)
 
+    def test_09_serve_icon(self):
+        icons_dir = os.path.join(self.root_dir, "assets", "icons")
+        os.makedirs(icons_dir, exist_ok=True)
+        temp_icon = os.path.join(icons_dir, "test_temp_icon.svg")
+        with open(temp_icon, "w") as f:
+            f.write("<svg></svg>")
+        
+        try:
+            response = requests.get(f"http://127.0.0.1:5001/assets/icons/test_temp_icon.svg")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.text, "<svg></svg>")
+        finally:
+            if os.path.exists(temp_icon):
+                os.remove(temp_icon)
+
 if __name__ == "__main__":
     unittest.main()

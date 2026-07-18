@@ -9,6 +9,7 @@ from PIL import Image
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ASSETS_DIR = os.path.join(BASE_DIR, '..', 'assets', 'images')
 FONTS_DIR = os.path.join(BASE_DIR, '..', 'assets', 'fonts')
+ICONS_DIR = os.path.join(BASE_DIR, '..', 'assets', 'icons')
 
 app = Flask(__name__, static_folder='static', template_folder='templates')
 CORS(app)
@@ -226,6 +227,10 @@ def serve_image(filename):
 @app.route('/assets/fonts/<path:filename>', methods=['GET'])
 def serve_font(filename):
     return send_from_directory(FONTS_DIR, filename)
+
+@app.route('/assets/icons/<path:filename>', methods=['GET'])
+def serve_icon(filename):
+    return send_from_directory(ICONS_DIR, filename)
 
 @app.route('/api/health', methods=['GET'])
 def health_check():

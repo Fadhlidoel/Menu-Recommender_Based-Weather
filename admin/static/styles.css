@@ -235,6 +235,7 @@ body {
   height: 48px;
   border-radius: 12px;
   transition: var(--transition);
+  font-weight: 400;
 }
 
 .nav-item:hover {
@@ -320,7 +321,7 @@ body {
 .card h2 {
   font-family: var(--font-main);
   font-size: 1.8rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--light-cream);
   margin-top: 0;
   margin-bottom: 24px;
@@ -501,13 +502,20 @@ tr {
 
 /* tr:hover td removed */
 
+.table-cell-id,
+.table-cell-category,
+.table-cell-rules {
+  color: var(--light-cream);
+}
+
 code {
   font-family: Consolas, Monaco, monospace;
-  background: rgba(0, 0, 0, 0.2);
-  padding: 3px 6px;
-  border-radius: 4px;
-  color: var(--accent-milo);
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  color: var(--light-cream);
   font-size: 0.9em;
+  font-weight: 400;
 }
 
 /* Badge and Pill styling */
@@ -524,20 +532,20 @@ code {
 }
 
 .category-pill {
-  background: rgba(63, 102, 126, 0.2);
-  border: 1px solid rgba(63, 102, 126, 0.4);
-  padding: 4px 10px;
-  border-radius: 20px;
-  color: #8bc4e9;
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  color: var(--light-cream);
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .condition-tag {
   display: inline-block;
-  background: rgba(239, 235, 224, 0.08);
-  padding: 2px 8px;
-  border-radius: 4px;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
   font-size: 0.85rem;
   color: var(--light-cream);
   margin-right: 4px;
@@ -669,7 +677,7 @@ code {
 .recom-summary-header {
   font-family: var(--font-main);
   font-size: 1.3rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--light-cream);
   margin-bottom: 16px;
   padding-bottom: 8px;
@@ -738,7 +746,7 @@ code {
 .menu-card-title {
   font-family: var(--font-main);
   font-size: 1.4rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--light-cream);
   margin: 0;
 }
@@ -788,14 +796,14 @@ code {
 }
 
 .menu-card-category-pill {
-  background: rgba(239, 235, 224, 0.05);
-  border: 1px solid rgba(239, 235, 224, 0.15);
+  background: transparent;
+  border: none;
   color: var(--light-cream);
-  padding: 4px 10px;
-  border-radius: 20px;
+  padding: 0;
+  border-radius: 0;
   font-size: 0.8rem;
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .btn-card-configure {
@@ -834,7 +842,7 @@ code {
 .recom-card-title {
   font-family: var(--font-main);
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--light-cream);
   margin: 0;
 }
@@ -911,7 +919,7 @@ code {
 .modal-header h3 {
   font-family: var(--font-main);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--light-cream);
   margin: 0;
 }
