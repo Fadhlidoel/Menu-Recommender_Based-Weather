@@ -544,13 +544,16 @@ code {
 }
 
 .condition-tag {
-  display: inline-block;
   background: transparent;
-  padding: 0;
+  border: 1px solid rgba(239, 235, 224, 0.3);
+  padding: 4px 8px;
   border-radius: 0;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 700;
   color: var(--light-cream);
-  margin-right: 4px;
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
 }
 
 /* Toast */

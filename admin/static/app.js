@@ -182,7 +182,9 @@ function renderLayer1() {
       .filter(([key, rule]) => (rule.recommendations || []).includes(coffee.id))
       .map(([key, rule]) => weatherKeyMap[key] || key);
 
-    const rulesStr = matchingRules.length > 0 ? matchingRules.join(", ") : "-";
+    const rulesPillsHtml = matchingRules.length > 0
+      ? matchingRules.map(r => `<span class="condition-tag">${r}</span>`).join(" ")
+      : `<span class="condition-tag" style="border: none; padding: 0; font-weight: 400;">-</span>`;
     const categoryPillsHtml = (coffee.category || "").split(",")
       .map(c => c.trim())
       .filter(Boolean)
@@ -194,7 +196,7 @@ function renderLayer1() {
         <td class="font-serif" style="font-weight: 400;">${coffee.name}</td>
         <td class="table-cell-id"><code>${coffee.id}</code></td>
         <td class="table-cell-category">${categoryPillsHtml}</td>
-        <td class="table-cell-rules"><span class="condition-tag">${rulesStr}</span></td>
+        <td class="table-cell-rules">${rulesPillsHtml}</td>
       </tr>
     `;
   }).join("");
