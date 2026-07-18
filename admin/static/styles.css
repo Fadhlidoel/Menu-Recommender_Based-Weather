@@ -1015,3 +1015,43 @@ code {
   font-family: var(--font-sans);
 }
 
+/* Crop Modal styles */
+.crop-modal-card {
+  max-width: 650px;
+  width: 95%;
+  background: var(--bg-dark);
+}
+
+.crop-modal-body {
+  margin-bottom: 20px;
+}
+
+.cropper-container-wrapper {
+  max-height: 400px;
+  width: 100%;
+  overflow: hidden;
+  background-color: #1a161b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--border-color);
+}
+
+.cropper-container-wrapper img {
+  max-width: 100%;
+  max-height: 400px;
+  display: block;
+}
+
+/* Override cropper colors to fit the theme */
+.cropper-view-box,
+.cropper-face {
+  outline-color: var(--accent-milo);
+}
+
+.cropper-line,
+.cropper-point {
+  background-color: var(--accent-milo);
+}
+
+

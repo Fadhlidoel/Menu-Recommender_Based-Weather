@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard Coffee DS</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -335,7 +336,27 @@
     </div>
   </div>
 
+  <!-- Modal 4: Crop Image Modal -->
+  <div id="crop-modal" class="modal-overlay is-hidden">
+    <div class="modal-card crop-modal-card">
+      <div class="modal-header">
+        <h3>Crop Gambar Menu</h3>
+        <button class="btn-close-modal" id="btn-close-crop-modal">&times;</button>
+      </div>
+      <div class="modal-body crop-modal-body">
+        <div class="cropper-container-wrapper">
+          <img id="cropper-image" src="" alt="Image to crop">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btn-confirm-crop" type="button">Crop & Upload</button>
+        <button class="btn btn-secondary" id="btn-cancel-crop" type="button">Batal</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast font-sans"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

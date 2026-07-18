@@ -77,10 +77,19 @@ const ui = {
   recomHumidMin: document.getElementById("recom-humid-min"),
   recomHumidMax: document.getElementById("recom-humid-max"),
   cancelRecomModalBtn: document.getElementById("btn-cancel-recom-modal"),
-  closeRecomModalBtn: document.getElementById("btn-close-recom-modal")
+  closeRecomModalBtn: document.getElementById("btn-close-recom-modal"),
+
+  // Crop Modal Elements
+  cropModal: document.getElementById("crop-modal"),
+  cropperImage: document.getElementById("cropper-image"),
+  confirmCropBtn: document.getElementById("btn-confirm-crop"),
+  cancelCropBtn: document.getElementById("btn-cancel-crop"),
+  closeCropModalBtn: document.getElementById("btn-close-crop-modal")
 };
 
 let currentDeleteId = null;
+let cropper = null;
+let selectedFile = null;
 
 // Utility functions
 function showToast(message) {
@@ -489,22 +498,98 @@ if (ui.cancelDeleteBtn) ui.cancelDeleteBtn.addEventListener("click", closeDelete
 if (ui.closeRecomModalBtn) ui.closeRecomModalBtn.addEventListener("click", closeRecomModal);
 if (ui.cancelRecomModalBtn) ui.cancelRecomModalBtn.addEventListener("click", closeRecomModal);
 
-// Upload image within modal
+// Crop modal helper functions
+function openCropModal(file) {
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    ui.cropperImage.src = e.target.result;
+    ui.cropModal.classList.remove("is-hidden");
+    
+    // Destroy previous cropper if any
+    if (cropper) {
+      cropper.destroy();
+    }
+    
+    // Initialize cropper with aspect ratio 433.33 / 400
+    cropper = new Cropper(ui.cropperImage, {
+      aspectRatio: 433.33 / 400.0,
+      viewMode: 1,
+      dragMode: 'move',
+      autoCropArea: 1,
+      restore: false,
+      guides: true,
+      center: true,
+      highlight: false,
+      cropBoxMovable: true,
+      cropBoxResizable: true,
+      toggleDragModeOnDblclick: false
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function closeCropModal() {
+  ui.cropModal.classList.add("is-hidden");
+  if (cropper) {
+    cropper.destroy();
+    cropper = null;
+  }
+  selectedFile = null;
+  if (ui.menuImageUpload) {
+    ui.menuImageUpload.value = "";
+  }
+}
+
+// Register close crop modal listeners
+if (ui.closeCropModalBtn) ui.closeCropModalBtn.addEventListener("click", closeCropModal);
+if (ui.cancelCropBtn) ui.cancelCropBtn.addEventListener("click", closeCropModal);
+
+// Crop & Upload action
+if (ui.confirmCropBtn) {
+  ui.confirmCropBtn.addEventListener("click", () => {
+    if (!cropper || !selectedFile) return;
+    
+    ui.confirmCropBtn.disabled = true;
+    ui.confirmCropBtn.textContent = "Uploading...";
+    
+    // Get cropped canvas
+    cropper.getCroppedCanvas({
+      width: 433,
+      height: 400
+    }).toBlob(async (blob) => {
+      if (!blob) {
+        showToast("Gagal memotong gambar.");
+        ui.confirmCropBtn.disabled = false;
+        ui.confirmCropBtn.textContent = "Crop & Upload";
+        return;
+      }
+      
+      const formData = new FormData();
+      // Preserve file name and extension
+      formData.append("file", blob, selectedFile.name);
+      
+      try {
+        const result = await api("/api/upload/image", { method: "POST", body: formData });
+        ui.menuImageInput.value = result.data.filename;
+        showToast("Upload gambar berhasil.");
+        closeCropModal();
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        ui.confirmCropBtn.disabled = false;
+        ui.confirmCropBtn.textContent = "Crop & Upload";
+      }
+    }, selectedFile.type || 'image/png');
+  });
+}
+
+// Upload image within modal triggering Cropper
 if (ui.menuImageUpload) {
-  ui.menuImageUpload.addEventListener("change", async (event) => {
+  ui.menuImageUpload.addEventListener("change", (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const result = await api("/api/upload/image", { method: "POST", body: formData });
-      ui.menuImageInput.value = result.data.filename;
-      showToast("Upload gambar berhasil.");
-    } catch (error) {
-      showToast(error.message);
-    }
+    openCropModal(file);
   });
 }
 
