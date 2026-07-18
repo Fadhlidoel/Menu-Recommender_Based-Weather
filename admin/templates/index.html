@@ -28,7 +28,7 @@
 
   <!-- Admin Dashboard Container (hidden by default until verified) -->
   <div id="dashboard-container" class="dashboard-container is-hidden">
-    <!-- Sidebar / Navbar (matching Figma Navbar [620:657]) -->
+    <!-- Sidebar / Navbar -->
     <aside class="sidebar">
       <div class="sidebar-logo">
         <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -40,14 +40,27 @@
         </svg>
       </div>
       <nav class="sidebar-nav">
-        <a href="#menu-section" class="nav-item active" title="Kelola Menu Kopi">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        <a href="#" class="nav-item active" data-target="layer-1" title="Dashboard Summary">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9"></rect>
+            <rect x="14" y="3" width="7" height="5"></rect>
+            <rect x="14" y="12" width="7" height="9"></rect>
+            <rect x="3" y="16" width="7" height="5"></rect>
           </svg>
         </a>
-        <a href="#weather-section" class="nav-item" title="Konfigurasi Cuaca">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        <a href="#" class="nav-item" data-target="layer-2" title="Menu List">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+        </a>
+        <a href="#" class="nav-item" data-target="layer-3" title="Recommendation List">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v2M4.22 4.22l1.42 1.42M1 12h2M21 12h2M18.36 5.64l1.42-1.42M20 19.58A6 6 0 1 1 10.02 12M12 18H3M12 22H6"/>
           </svg>
         </a>
       </nav>
@@ -66,142 +79,193 @@
     <main class="main-content">
       <header class="page-header">
         <h1 id="dashboard-greeting" class="dashboard-greeting-text">Morning, Admin</h1>
-        <p>Kelola menu kopi dan konfigurasi rekomendasi berbasis cuaca.</p>
+        <p id="dashboard-subtitle">Kelola menu kopi dan konfigurasi rekomendasi berbasis cuaca.</p>
       </header>
 
-      <section class="content-grid" id="dashboard-content">
-        <!-- Card 1: Kelola Menu Kopi -->
-        <section class="card" id="menu-section">
-          <div class="card-header">
-            <h2>Kelola Menu Kopi</h2>
-          </div>
-          <form id="menu-form" class="form-grid">
-            <div class="form-row">
-              <label>
-                ID Menu
-                <input name="id" type="text" required placeholder="contoh: kopi_susu">
-              </label>
-              <label>
-                Nama Menu
-                <input name="name" type="text" required placeholder="Nama menu">
-              </label>
+      <!-- Layer Views -->
+      <div id="layer-container">
+        
+        <!-- LAYER 1: Dashboard Summary -->
+        <div id="layer-1" class="dashboard-layer">
+          <!-- Menu Summary Section -->
+          <section class="card summary-card">
+            <div class="card-header-flex">
+              <h2>Menu Summary</h2>
+              <button class="btn-configure-layer btn-cream" id="btn-goto-layer2">Configure Menu</button>
             </div>
-            <label class="full-width">
-              Deskripsi
-              <textarea name="description" rows="3" required placeholder="Deskripsi singkat menu"></textarea>
-            </label>
-            <div class="form-row">
-              <label>
-                Jenis Suhu
-                <select name="temp_type" required>
-                  <option value="hot">Hot</option>
-                  <option value="warm">Warm</option>
-                  <option value="cold">Cold</option>
-                </select>
-              </label>
-              <label>
-                Rating
-                <input name="rating" type="number" step="0.1" min="0" max="5" required placeholder="0.0 - 5.0">
-              </label>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Menu Name</th>
+                    <th>Menu ID</th>
+                    <th>Category</th>
+                    <th>Rules</th>
+                  </tr>
+                </thead>
+                <tbody id="menu-summary-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
             </div>
-            <div class="form-row">
-              <label>
-                Kategori
-                <input name="category" type="text" required placeholder="contoh: Sweet">
-              </label>
-              <label>
-                Nama File Gambar
-                <input name="image" type="text" placeholder="contoh: coffee_hot.png">
-              </label>
-            </div>
-            <label class="full-width upload-label">
-              <span>Upload Gambar Baru (opsional)</span>
-              <input id="image-upload-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-            </label>
-            <div class="button-row full-width font-sans">
-              <button class="btn btn-primary" type="submit">Simpan Menu</button>
-              <button id="menu-reset-btn" class="btn" type="button">Reset Form</button>
-            </div>
-          </form>
+          </section>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Nama</th>
-                  <th>Rating</th>
-                  <th>Kategori</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="menu-table-body"></tbody>
-            </table>
-          </div>
-        </section>
+          <!-- Recommendation Summary Section -->
+          <section class="card summary-card" style="margin-top: 40px;">
+            <div class="card-header-flex">
+              <h2>Recommendation Summary</h2>
+              <button class="btn-configure-layer btn-cream" id="btn-goto-layer3">Configure Recommendation</button>
+            </div>
+            <div class="recommendation-summary-grid" id="recom-summary-container">
+              <!-- Rendered dynamically -->
+            </div>
+          </section>
+        </div>
 
-        <!-- Card 2: Konfigurasi Cuaca -->
-        <section class="card" id="weather-section">
-          <div class="card-header">
-            <h2>Konfigurasi Cuaca</h2>
-          </div>
-          <form id="weather-form" class="form-grid">
-            <div class="form-row">
-              <label>
-                Rule Key
-                <input name="rule_key" type="text" required placeholder="contoh: rainy_stormy">
-              </label>
-              <label>
-                Conditions (pisahkan koma)
-                <input name="conditions" type="text" placeholder="rainy,stormy">
-              </label>
+        <!-- LAYER 2: Menu List (Complete) -->
+        <div id="layer-2" class="dashboard-layer is-hidden">
+          <section class="card-full">
+            <div class="card-header-flex">
+              <h2>Menu List</h2>
+              <button class="btn-configure-layer btn-cream" id="btn-add-menu-modal">Configure Menu</button>
             </div>
-            <div class="form-row">
-              <label>
-                Temp Min
-                <input name="temp_min" type="number" step="1" placeholder="contoh: 28">
-              </label>
-              <label>
-                Temp Max
-                <input name="temp_max" type="number" step="1" placeholder="contoh: 22">
-              </label>
+            <div class="menu-cards-grid" id="menu-cards-container">
+              <!-- Rendered dynamically -->
             </div>
-            <div class="form-row">
-              <label>
-                Humidity Min
-                <input name="humidity_min" type="number" step="1" placeholder="contoh: 70">
-              </label>
-              <label>
-                Humidity Max
-                <input name="humidity_max" type="number" step="1" placeholder="contoh: 65">
-              </label>
-            </div>
-            <label class="full-width">
-              Recommendations (ID menu, pisahkan koma)
-              <input name="recommendations" type="text" required placeholder="espresso,cafe_mocha">
-            </label>
-            <div class="button-row full-width font-sans">
-              <button class="btn btn-primary" type="submit">Simpan Rule</button>
-              <button id="weather-reset-btn" class="btn" type="button">Reset Form</button>
-            </div>
-          </form>
+          </section>
+        </div>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Rule Key</th>
-                  <th>Conditions</th>
-                  <th>Rekomendasi</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="weather-table-body"></tbody>
-            </table>
-          </div>
-        </section>
-      </section>
+        <!-- LAYER 3: Recommendation List (Complete) -->
+        <div id="layer-3" class="dashboard-layer is-hidden">
+          <section class="card-full">
+            <div class="card-header-flex">
+              <h2>Recommendation List</h2>
+            </div>
+            <div class="recom-cards-grid" id="recom-cards-container">
+              <!-- Rendered dynamically -->
+            </div>
+          </section>
+        </div>
+
+      </div>
     </main>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Modal 1: Add/Edit Menu -->
+  <div id="menu-modal" class="modal-overlay is-hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="menu-modal-title">Tambah Menu Baru</h3>
+        <button class="btn-close-modal" id="btn-close-menu-modal">&times;</button>
+      </div>
+      <form id="menu-modal-form" class="modal-form">
+        <div class="form-row">
+          <label>
+            ID Menu
+            <input name="id" id="menu-id-input" type="text" required placeholder="contoh: kopi_susu">
+          </label>
+          <label>
+            Nama Menu
+            <input name="name" id="menu-name-input" type="text" required placeholder="Nama menu">
+          </label>
+        </div>
+        <label class="full-width">
+          Deskripsi
+          <textarea name="description" id="menu-desc-input" rows="3" required placeholder="Deskripsi singkat menu"></textarea>
+        </label>
+        <div class="form-row">
+          <label>
+            Jenis Suhu
+            <select name="temp_type" id="menu-temp-input" required>
+              <option value="hot">Hot</option>
+              <option value="warm">Warm</option>
+              <option value="cold">Cold</option>
+            </select>
+          </label>
+          <label>
+            Rating
+            <input name="rating" id="menu-rating-input" type="number" step="0.1" min="0" max="5" required placeholder="0.0 - 5.0">
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Kategori
+            <input name="category" id="menu-category-input" type="text" required placeholder="contoh: Sweet">
+          </label>
+          <label>
+            Nama File Gambar
+            <input name="image" id="menu-image-input" type="text" required placeholder="coffee_hot.png">
+          </label>
+        </div>
+        <label class="full-width upload-label">
+          <span>Upload Gambar Baru (opsional)</span>
+          <input id="menu-modal-image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        </label>
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Simpan Menu</button>
+          <button class="btn btn-danger is-hidden" id="btn-delete-menu-modal" type="button">Hapus Menu</button>
+          <button class="btn btn-secondary" id="btn-cancel-menu-modal" type="button">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Delete Confirm -->
+  <div id="delete-confirm-modal" class="modal-overlay is-hidden">
+    <div class="modal-card modal-confirm">
+      <div class="modal-header">
+        <h3>Hapus Menu</h3>
+        <button class="btn-close-modal" id="btn-close-delete-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Apakah Anda yakin ingin menghapus menu <strong id="delete-menu-name"></strong>?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="btn-confirm-delete" type="button">Ya, Hapus</button>
+        <button class="btn btn-secondary" id="btn-cancel-delete" type="button">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Configure Recommendation -->
+  <div id="recom-modal" class="modal-overlay is-hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="recom-modal-title">Konfigurasi Rekomendasi</h3>
+        <button class="btn-close-modal" id="btn-close-recom-modal">&times;</button>
+      </div>
+      <form id="recom-modal-form" class="modal-form">
+        <input type="hidden" id="recom-rule-key" name="rule_key">
+        
+        <p class="recom-desc">Pilih <strong>wajib 3 menu</strong> untuk rekomendasi ini. Menu akan diurutkan secara otomatis dari rating tertinggi ke terendah.</p>
+        
+        <div class="form-group">
+          <label>Menu Rekomendasi 1</label>
+          <select id="recom-select-1" required class="recom-select">
+            <!-- Render options dynamically -->
+          </select>
+        </div>
+        <div class="form-group" style="margin-top: 15px;">
+          <label>Menu Rekomendasi 2</label>
+          <select id="recom-select-2" required class="recom-select">
+            <!-- Render options dynamically -->
+          </select>
+        </div>
+        <div class="form-group" style="margin-top: 15px;">
+          <label>Menu Rekomendasi 3</label>
+          <select id="recom-select-3" required class="recom-select">
+            <!-- Render options dynamically -->
+          </select>
+        </div>
+        
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Simpan Rekomendasi</button>
+          <button class="btn btn-secondary" id="btn-cancel-recom-modal" type="button">Batal</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div id="toast" class="toast font-sans"></div>

@@ -4,35 +4,83 @@ const state = {
   weatherRules: {}
 };
 
+const weatherKeyMap = {
+  "rainy_stormy": "Rainy",
+  "snowy_very_cold": "Snowy",
+  "hot_humid": "Sunny",
+  "hot_dry": "Sunny",
+  "mild_balanced": "Cloudy"
+};
+
 const ui = {
+  // Auth & Main Dashboard Containers
   authContainer: document.getElementById("auth-container"),
   dashboardContainer: document.getElementById("dashboard-container"),
-  dashboardContent: document.getElementById("dashboard-content"),
   passwordInput: document.getElementById("password-input"),
   verifyBtn: document.getElementById("verify-btn"),
   authStatus: document.getElementById("auth-status"),
   logoutBtn: document.getElementById("logout-btn"),
-  menuForm: document.getElementById("menu-form"),
-  menuTableBody: document.getElementById("menu-table-body"),
-  menuResetBtn: document.getElementById("menu-reset-btn"),
-  weatherForm: document.getElementById("weather-form"),
-  weatherTableBody: document.getElementById("weather-table-body"),
-  weatherResetBtn: document.getElementById("weather-reset-btn"),
-  imageUploadInput: document.getElementById("image-upload-input"),
-  toast: document.getElementById("toast")
+  toast: document.getElementById("toast"),
+
+  // Navigation & Layers
+  navItems: document.querySelectorAll(".sidebar-nav .nav-item"),
+  layers: document.querySelectorAll(".dashboard-layer"),
+  gotoLayer2Btn: document.getElementById("btn-goto-layer2"),
+  gotoLayer3Btn: document.getElementById("btn-goto-layer3"),
+
+  // Layer 1 Views
+  menuSummaryTableBody: document.getElementById("menu-summary-table-body"),
+  recomSummaryContainer: document.getElementById("recom-summary-container"),
+
+  // Layer 2 Views
+  menuCardsContainer: document.getElementById("menu-cards-container"),
+  addMenuModalBtn: document.getElementById("btn-add-menu-modal"),
+
+  // Layer 3 Views
+  recomCardsContainer: document.getElementById("recom-cards-container"),
+
+  // Menu Modal Elements
+  menuModal: document.getElementById("menu-modal"),
+  menuModalForm: document.getElementById("menu-modal-form"),
+  menuModalTitle: document.getElementById("menu-modal-title"),
+  menuIdInput: document.getElementById("menu-id-input"),
+  menuNameInput: document.getElementById("menu-name-input"),
+  menuDescInput: document.getElementById("menu-desc-input"),
+  menuTempInput: document.getElementById("menu-temp-input"),
+  menuRatingInput: document.getElementById("menu-rating-input"),
+  menuCategoryInput: document.getElementById("menu-category-input"),
+  menuImageInput: document.getElementById("menu-image-input"),
+  menuImageUpload: document.getElementById("menu-modal-image-upload"),
+  deleteMenuModalBtn: document.getElementById("btn-delete-menu-modal"),
+  cancelMenuModalBtn: document.getElementById("btn-cancel-menu-modal"),
+  closeMenuModalBtn: document.getElementById("btn-close-menu-modal"),
+
+  // Delete Confirm Modal Elements
+  deleteConfirmModal: document.getElementById("delete-confirm-modal"),
+  deleteMenuName: document.getElementById("delete-menu-name"),
+  confirmDeleteBtn: document.getElementById("btn-confirm-delete"),
+  cancelDeleteBtn: document.getElementById("btn-cancel-delete"),
+  closeDeleteModalBtn: document.getElementById("btn-close-delete-modal"),
+
+  // Recommendation Modal Elements
+  recomModal: document.getElementById("recom-modal"),
+  recomModalTitle: document.getElementById("recom-modal-title"),
+  recomRuleKey: document.getElementById("recom-rule-key"),
+  recomModalForm: document.getElementById("recom-modal-form"),
+  recomSelect1: document.getElementById("recom-select-1"),
+  recomSelect2: document.getElementById("recom-select-2"),
+  recomSelect3: document.getElementById("recom-select-3"),
+  cancelRecomModalBtn: document.getElementById("btn-cancel-recom-modal"),
+  closeRecomModalBtn: document.getElementById("btn-close-recom-modal")
 };
 
+let currentDeleteId = null;
+
+// Utility functions
 function showToast(message) {
   ui.toast.textContent = message;
   ui.toast.classList.add("show");
   setTimeout(() => ui.toast.classList.remove("show"), 2500);
-}
-
-function parseCsv(value) {
-  return value
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
 }
 
 async function api(path, options = {}) {
@@ -74,52 +122,172 @@ function setAuthStatus(message, type) {
   }
 }
 
-function renderMenuTable() {
-  const rows = Object.entries(state.menu);
-  ui.menuTableBody.innerHTML = rows
-    .map(([id, item]) => {
-      return `
-        <tr>
-          <td><code>${id}</code></td>
-          <td class="font-serif">${item.name}</td>
-          <td>
-            <div class="rating-badge">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="#AD8B80" stroke="#AD8B80">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-              </svg>
-              <span>${item.rating}</span>
-            </div>
-          </td>
-          <td><span class="category-pill">${item.category}</span></td>
-          <td class="button-row">
-            <button class="btn btn-edit" type="button" data-action="edit-menu" data-id="${id}">Edit</button>
-            <button class="btn btn-danger" type="button" data-action="delete-menu" data-id="${id}">Hapus</button>
-          </td>
-        </tr>
-      `;
-    })
-    .join("");
+// Layer Switching Logic
+function showLayer(layerId) {
+  ui.layers.forEach(layer => {
+    if (layer.id === layerId) {
+      layer.classList.remove("is-hidden");
+    } else {
+      layer.classList.add("is-hidden");
+    }
+  });
+
+  ui.navItems.forEach(item => {
+    if (item.dataset.target === layerId) {
+      item.classList.add("active");
+    } else {
+      item.classList.remove("active");
+    }
+  });
 }
 
-function renderWeatherTable() {
-  const rows = Object.entries(state.weatherRules);
-  ui.weatherTableBody.innerHTML = rows
-    .map(([key, rule]) => {
-      const conditions = (rule.conditions || []).map(c => `<span class="condition-tag">${c}</span>`).join(" ");
-      const recommendations = (rule.recommendations || []).map(r => `<code>${r}</code>`).join(", ");
+// Register sidebar clicks
+ui.navItems.forEach(item => {
+  item.addEventListener("click", (e) => {
+    e.preventDefault();
+    const target = item.dataset.target;
+    if (target) showLayer(target);
+  });
+});
+
+// Shortcut buttons on Layer 1
+if (ui.gotoLayer2Btn) {
+  ui.gotoLayer2Btn.addEventListener("click", () => showLayer("layer-2"));
+}
+if (ui.gotoLayer3Btn) {
+  ui.gotoLayer3Btn.addEventListener("click", () => showLayer("layer-3"));
+}
+
+// Render Functions
+
+// Layer 1: Dashboard Summary
+function renderLayer1() {
+  // Sort coffees by rating descending
+  const sortedCoffees = Object.entries(state.menu)
+    .map(([id, item]) => ({ id, ...item }))
+    .sort((a, b) => b.rating - a.rating);
+
+  // Take top 10 for Menu Summary
+  const top10 = sortedCoffees.slice(0, 10);
+  
+  ui.menuSummaryTableBody.innerHTML = top10.map(coffee => {
+    // Find rules that recommend this coffee
+    const matchingRules = Object.entries(state.weatherRules)
+      .filter(([key, rule]) => (rule.recommendations || []).includes(coffee.id))
+      .map(([key, rule]) => weatherKeyMap[key] || key);
+
+    const rulesStr = matchingRules.length > 0 ? matchingRules.join(", ") : "-";
+
+    return `
+      <tr>
+        <td class="font-serif" style="font-weight: 600;">${coffee.name}</td>
+        <td><code>${coffee.id}</code></td>
+        <td><span class="category-pill">${coffee.category}</span></td>
+        <td><span class="condition-tag">${rulesStr}</span></td>
+      </tr>
+    `;
+  }).join("");
+
+  // Take top 3 weather states for Recommendation Summary
+  // Let's get the first 3 weather rules that exist in config
+  const rules = Object.entries(state.weatherRules).slice(0, 3);
+
+  ui.recomSummaryContainer.innerHTML = rules.map(([key, rule]) => {
+    const niceWeatherName = weatherKeyMap[key] || key;
+    
+    // Get recommendations detail
+    const recomMenus = (rule.recommendations || []).map(menuId => {
+      return { id: menuId, ...(state.menu[menuId] || { name: menuId, rating: 0 }) };
+    });
+
+    // Sort recommended menus by rating descending
+    recomMenus.sort((a, b) => b.rating - a.rating);
+
+    const menuItemsHtml = recomMenus.map(menu => {
       return `
-        <tr>
-          <td><code>${key}</code></td>
-          <td>${conditions}</td>
-          <td>${recommendations}</td>
-          <td class="button-row">
-            <button class="btn btn-edit" type="button" data-action="edit-rule" data-key="${key}">Edit</button>
-            <button class="btn btn-danger" type="button" data-action="delete-rule" data-key="${key}">Hapus</button>
-          </td>
-        </tr>
+        <div class="recom-summary-item">
+          <span class="recom-summary-name">${menu.name}</span>
+          <span class="recom-summary-rating">${menu.rating}/5</span>
+        </div>
       `;
-    })
-    .join("");
+    }).join("");
+
+    return `
+      <div class="recom-summary-card">
+        <div class="recom-summary-header">${niceWeatherName}</div>
+        <div class="recom-summary-menu-list">
+          ${menuItemsHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// Layer 2: Complete Menu List
+function renderLayer2() {
+  const items = Object.entries(state.menu);
+  
+  ui.menuCardsContainer.innerHTML = items.map(([id, item]) => {
+    const imagePath = item.image ? `/assets/images/${item.image}` : '/assets/images/coffee_hot.png';
+    return `
+      <div class="menu-card" data-id="${id}">
+        <h4 class="menu-card-title">${item.name}</h4>
+        <div class="menu-card-img-container">
+          <img src="${imagePath}" alt="${item.name}" class="menu-card-img" onerror="this.src='/assets/images/coffee_hot.png'">
+        </div>
+        <div class="menu-card-rating-cate">
+          <div class="menu-card-rating-badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="#EFEBE0" stroke="#EFEBE0">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>${item.rating}/5</span>
+          </div>
+          <div class="menu-card-categories">
+            <span class="menu-card-category-pill">${item.category}</span>
+          </div>
+        </div>
+        <button class="btn btn-cream btn-card-configure" type="button" data-action="configure-menu" data-id="${id}">Configure</button>
+      </div>
+    `;
+  }).join("");
+}
+
+// Layer 3: Recommendation List
+function renderLayer3() {
+  const rules = Object.entries(state.weatherRules);
+  
+  ui.recomCardsContainer.innerHTML = rules.map(([key, rule]) => {
+    const niceWeatherName = weatherKeyMap[key] || key;
+    
+    // Get recommendations detail
+    const recomMenus = (rule.recommendations || []).map(menuId => {
+      return { id: menuId, ...(state.menu[menuId] || { name: menuId, rating: 0 }) };
+    });
+
+    // Sort by rating descending
+    recomMenus.sort((a, b) => b.rating - a.rating);
+
+    const menusHtml = recomMenus.map(menu => {
+      return `
+        <div class="recom-card-menu-item">
+          <span class="recom-card-menu-name">${menu.name}</span>
+          <span class="recom-card-menu-rating">${menu.rating}/5</span>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="recom-card" data-key="${key}">
+        <div class="recom-card-header">
+          <h4 class="recom-card-title">${niceWeatherName} (${key})</h4>
+          <button class="btn btn-cream btn-recom-configure" type="button" data-action="configure-recom" data-key="${key}">Configure</button>
+        </div>
+        <div class="recom-card-menu-list">
+          ${menusHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 async function loadDashboardData() {
@@ -129,23 +297,259 @@ async function loadDashboardData() {
   ]);
   state.menu = menuRes.data || {};
   state.weatherRules = weatherRes.data || {};
-  renderMenuTable();
-  renderWeatherTable();
+  
+  renderLayer1();
+  renderLayer2();
+  renderLayer3();
 }
 
-function resetMenuForm() {
-  ui.menuForm.reset();
-  const idInput = ui.menuForm.elements.id;
-  if (idInput) idInput.removeAttribute("readonly");
+// MODAL CONTROLS
+
+// 1. Menu Modal
+function openAddMenuModal() {
+  ui.menuModalTitle.textContent = "Tambah Menu Baru";
+  ui.menuModalForm.reset();
+  ui.menuIdInput.removeAttribute("readonly");
+  ui.deleteMenuModalBtn.classList.add("is-hidden");
+  ui.menuModal.classList.remove("is-hidden");
 }
 
-function resetWeatherForm() {
-  ui.weatherForm.reset();
-  const ruleKeyInput = ui.weatherForm.elements.rule_key;
-  if (ruleKeyInput) ruleKeyInput.removeAttribute("readonly");
+function openEditMenuModal(id) {
+  const item = state.menu[id];
+  if (!item) return;
+
+  ui.menuModalTitle.textContent = "Ubah Menu";
+  ui.menuIdInput.value = id;
+  ui.menuIdInput.setAttribute("readonly", "true");
+  ui.menuNameInput.value = item.name || "";
+  ui.menuDescInput.value = item.description || "";
+  ui.menuTempInput.value = item.temp_type || "hot";
+  ui.menuRatingInput.value = item.rating ?? "";
+  ui.menuCategoryInput.value = item.category || "";
+  ui.menuImageInput.value = item.image || "";
+  
+  ui.deleteMenuModalBtn.classList.remove("is-hidden");
+  ui.menuModal.classList.remove("is-hidden");
 }
 
-// Verification action
+function closeMenuModal() {
+  ui.menuModal.classList.add("is-hidden");
+  ui.menuModalForm.reset();
+}
+
+// 2. Delete Confirm Modal
+function openDeleteConfirmModal(id) {
+  const item = state.menu[id];
+  if (!item) return;
+  currentDeleteId = id;
+  ui.deleteMenuName.textContent = item.name;
+  ui.deleteConfirmModal.classList.remove("is-hidden");
+}
+
+function closeDeleteConfirmModal() {
+  ui.deleteConfirmModal.classList.add("is-hidden");
+  currentDeleteId = null;
+}
+
+// 3. Recommendation Modal
+function openRecomModal(ruleKey) {
+  const rule = state.weatherRules[ruleKey];
+  if (!rule) return;
+
+  const niceName = weatherKeyMap[ruleKey] || ruleKey;
+  ui.recomModalTitle.textContent = `Konfigurasi Rekomendasi - ${niceName}`;
+  ui.recomRuleKey.value = ruleKey;
+
+  // Populate Select Dropdowns with all available menu items
+  const optionsHtml = Object.entries(state.menu).map(([id, item]) => {
+    return `<option value="${id}">${item.name} (${item.rating}/5)</option>`;
+  }).join("");
+
+  ui.recomSelect1.innerHTML = optionsHtml;
+  ui.recomSelect2.innerHTML = optionsHtml;
+  ui.recomSelect3.innerHTML = optionsHtml;
+
+  // Pre-fill selections
+  const currentRecoms = rule.recommendations || [];
+  if (currentRecoms[0]) ui.recomSelect1.value = currentRecoms[0];
+  if (currentRecoms[1]) ui.recomSelect2.value = currentRecoms[1];
+  if (currentRecoms[2]) ui.recomSelect3.value = currentRecoms[2];
+
+  ui.recomModal.classList.remove("is-hidden");
+}
+
+function closeRecomModal() {
+  ui.recomModal.classList.add("is-hidden");
+}
+
+// BUTTON / EVENT LISTENERS
+
+// Sidebar Add Menu Button (Layer 2)
+if (ui.addMenuModalBtn) {
+  ui.addMenuModalBtn.addEventListener("click", openAddMenuModal);
+}
+
+// Card Actions delegation (Layer 2 Edit / Layer 3 Configure)
+document.addEventListener("click", (e) => {
+  const target = e.target;
+  if (!target || !(target instanceof HTMLElement)) return;
+
+  const action = target.dataset.action;
+  const id = target.dataset.id;
+  const key = target.dataset.key;
+
+  if (action === "configure-menu" && id) {
+    openEditMenuModal(id);
+  } else if (action === "configure-recom" && key) {
+    openRecomModal(key);
+  }
+});
+
+// Close buttons for modals
+if (ui.closeMenuModalBtn) ui.closeMenuModalBtn.addEventListener("click", closeMenuModal);
+if (ui.cancelMenuModalBtn) ui.cancelMenuModalBtn.addEventListener("click", closeMenuModal);
+if (ui.closeDeleteModalBtn) ui.closeDeleteModalBtn.addEventListener("click", closeDeleteConfirmModal);
+if (ui.cancelDeleteBtn) ui.cancelDeleteBtn.addEventListener("click", closeDeleteConfirmModal);
+if (ui.closeRecomModalBtn) ui.closeRecomModalBtn.addEventListener("click", closeRecomModal);
+if (ui.cancelRecomModalBtn) ui.cancelRecomModalBtn.addEventListener("click", closeRecomModal);
+
+// Upload image within modal
+if (ui.menuImageUpload) {
+  ui.menuImageUpload.addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const result = await api("/api/upload/image", { method: "POST", body: formData });
+      ui.menuImageInput.value = result.data.filename;
+      showToast("Upload gambar berhasil.");
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+}
+
+// Delete menu action inside Menu modal
+if (ui.deleteMenuModalBtn) {
+  ui.deleteMenuModalBtn.addEventListener("click", () => {
+    const id = ui.menuIdInput.value;
+    if (id) {
+      openDeleteConfirmModal(id);
+    }
+  });
+}
+
+// Confirm Delete action
+if (ui.confirmDeleteBtn) {
+  ui.confirmDeleteBtn.addEventListener("click", async () => {
+    if (!currentDeleteId) return;
+
+    try {
+      await api(`/api/menu/${currentDeleteId}`, { method: "DELETE" });
+      showToast("Menu berhasil dihapus.");
+      closeDeleteConfirmModal();
+      closeMenuModal();
+      await loadDashboardData();
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+}
+
+// Save/Submit Menu Form
+if (ui.menuModalForm) {
+  ui.menuModalForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formData = new FormData(ui.menuModalForm);
+    const payload = {
+      id: String(formData.get("id")).trim(),
+      name: String(formData.get("name")).trim(),
+      description: String(formData.get("description")).trim(),
+      temp_type: String(formData.get("temp_type")).trim(),
+      image: String(formData.get("image")).trim(),
+      rating: Number(formData.get("rating")),
+      category: String(formData.get("category")).trim()
+    };
+
+    if (!payload.id || !payload.name) {
+      showToast("ID dan Nama Menu wajib diisi.");
+      return;
+    }
+
+    try {
+      if (state.menu[payload.id] && ui.menuIdInput.hasAttribute("readonly")) {
+        // Edit mode
+        const updatePayload = { ...payload };
+        delete updatePayload.id;
+        await api(`/api/menu/${payload.id}`, { method: "PUT", body: updatePayload });
+        showToast("Menu berhasil diperbarui.");
+      } else {
+        // Add mode
+        if (state.menu[payload.id]) {
+          showToast("ID Menu sudah terpakai.");
+          return;
+        }
+        await api("/api/menu", { method: "POST", body: payload });
+        showToast("Menu berhasil ditambahkan.");
+      }
+      closeMenuModal();
+      await loadDashboardData();
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+}
+
+// Save/Submit Recommendation Form
+if (ui.recomModalForm) {
+  ui.recomModalForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ruleKey = ui.recomRuleKey.value;
+    const menu1 = ui.recomSelect1.value;
+    const menu2 = ui.recomSelect2.value;
+    const menu3 = ui.recomSelect3.value;
+
+    if (!menu1 || !menu2 || !menu3) {
+      showToast("Harap pilih 3 menu rekomendasi.");
+      return;
+    }
+
+    // Check for uniqueness
+    if (menu1 === menu2 || menu1 === menu3 || menu2 === menu3) {
+      showToast("Harap pilih 3 menu yang berbeda.");
+      return;
+    }
+
+    // Sort recommendations by rating descending
+    const selectedMenus = [menu1, menu2, menu3];
+    selectedMenus.sort((a, b) => {
+      const ratingA = state.menu[a]?.rating || 0;
+      const ratingB = state.menu[b]?.rating || 0;
+      return ratingB - ratingA;
+    });
+
+    // We must preserve other fields of the weather rules like conditions, temp_min etc.
+    const existingRule = state.weatherRules[ruleKey] || {};
+    const payload = {
+      ...existingRule,
+      recommendations: selectedMenus
+    };
+
+    try {
+      await api(`/api/weather-config/${ruleKey}`, { method: "PUT", body: payload });
+      showToast("Rekomendasi cuaca berhasil disimpan.");
+      closeRecomModal();
+      await loadDashboardData();
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+}
+
+// Verification action (Login)
 ui.verifyBtn.addEventListener("click", async () => {
   const password = ui.passwordInput.value.trim();
   if (!password) {
@@ -172,6 +576,8 @@ ui.verifyBtn.addEventListener("click", async () => {
     ui.dashboardContainer.classList.remove("is-hidden");
     
     setAuthStatus("Akses terverifikasi.", "ok");
+    
+    showLayer("layer-1"); // Default to Layer 1 after login
     await loadDashboardData();
     showToast("Berhasil login ke dashboard.");
   } catch (error) {
@@ -194,175 +600,10 @@ if (ui.logoutBtn) {
     ui.authContainer.classList.remove("is-hidden");
     ui.dashboardContainer.classList.add("is-hidden");
     setAuthStatus("Belum terverifikasi.", "");
+    showLayer("layer-1");
     showToast("Berhasil logout.");
   });
 }
-
-ui.imageUploadInput.addEventListener("change", async (event) => {
-  const file = event.target.files?.[0];
-  if (!file) {
-    return;
-  }
-  const formData = new FormData();
-  formData.append("file", file);
-
-  try {
-    const result = await api("/api/upload/image", { method: "POST", body: formData });
-    ui.menuForm.elements.image.value = result.data.filename;
-    showToast("Upload gambar berhasil.");
-  } catch (error) {
-    showToast(error.message);
-  }
-});
-
-ui.menuForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const formData = new FormData(ui.menuForm);
-  const payload = {
-    id: String(formData.get("id")).trim(),
-    name: String(formData.get("name")).trim(),
-    description: String(formData.get("description")).trim(),
-    temp_type: String(formData.get("temp_type")).trim(),
-    image: String(formData.get("image")).trim(),
-    rating: Number(formData.get("rating")),
-    category: String(formData.get("category")).trim()
-  };
-
-  if (!payload.image) {
-    showToast("Isi nama file gambar atau upload gambar terlebih dahulu.");
-    return;
-  }
-
-  try {
-    if (state.menu[payload.id]) {
-      const updatePayload = { ...payload };
-      delete updatePayload.id;
-      await api(`/api/menu/${payload.id}`, { method: "PUT", body: updatePayload });
-      showToast("Menu berhasil diperbarui.");
-    } else {
-      await api("/api/menu", { method: "POST", body: payload });
-      showToast("Menu berhasil ditambahkan.");
-    }
-    await loadDashboardData();
-    resetMenuForm();
-  } catch (error) {
-    showToast(error.message);
-  }
-});
-
-ui.weatherForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const formData = new FormData(ui.weatherForm);
-  const ruleKey = String(formData.get("rule_key")).trim();
-  const payload = {
-    conditions: parseCsv(String(formData.get("conditions") || "")),
-    recommendations: parseCsv(String(formData.get("recommendations") || ""))
-  };
-
-  const tempMin = String(formData.get("temp_min")).trim();
-  const tempMax = String(formData.get("temp_max")).trim();
-  const humidityMin = String(formData.get("humidity_min")).trim();
-  const humidityMax = String(formData.get("humidity_max")).trim();
-
-  if (tempMin) payload.temp_min = Number(tempMin);
-  if (tempMax) payload.temp_max = Number(tempMax);
-  if (humidityMin) payload.humidity_min = Number(humidityMin);
-  if (humidityMax) payload.humidity_max = Number(humidityMax);
-
-  try {
-    await api(`/api/weather-config/${ruleKey}`, { method: "PUT", body: payload });
-    showToast("Rule cuaca berhasil disimpan.");
-    await loadDashboardData();
-    resetWeatherForm();
-  } catch (error) {
-    showToast(error.message);
-  }
-});
-
-ui.menuTableBody.addEventListener("click", async (event) => {
-  const target = event.target;
-  if (!(target instanceof HTMLElement)) {
-    return;
-  }
-
-  const action = target.dataset.action;
-  const id = target.dataset.id;
-  if (!action || !id) {
-    return;
-  }
-
-  if (action === "edit-menu") {
-    const item = state.menu[id];
-    if (!item) return;
-    ui.menuForm.elements.id.value = id;
-    ui.menuForm.elements.id.setAttribute("readonly", "true");
-    ui.menuForm.elements.name.value = item.name || "";
-    ui.menuForm.elements.description.value = item.description || "";
-    ui.menuForm.elements.temp_type.value = item.temp_type || "hot";
-    ui.menuForm.elements.image.value = item.image || "";
-    ui.menuForm.elements.rating.value = item.rating ?? "";
-    ui.menuForm.elements.category.value = item.category || "";
-    
-    // Scroll smoothly to form
-    ui.menuForm.scrollIntoView({ behavior: 'smooth' });
-    return;
-  }
-
-  if (action === "delete-menu") {
-    if (!confirm("Apakah Anda yakin ingin menghapus menu ini?")) return;
-    try {
-      await api(`/api/menu/${id}`, { method: "DELETE" });
-      showToast("Menu berhasil dihapus.");
-      await loadDashboardData();
-    } catch (error) {
-      showToast(error.message);
-    }
-  }
-});
-
-ui.weatherTableBody.addEventListener("click", async (event) => {
-  const target = event.target;
-  if (!(target instanceof HTMLElement)) {
-    return;
-  }
-
-  const action = target.dataset.action;
-  const key = target.dataset.key;
-  if (!action || !key) {
-    return;
-  }
-
-  if (action === "edit-rule") {
-    const rule = state.weatherRules[key];
-    if (!rule) return;
-    ui.weatherForm.elements.rule_key.value = key;
-    ui.weatherForm.elements.rule_key.setAttribute("readonly", "true");
-    ui.weatherForm.elements.conditions.value = (rule.conditions || []).join(",");
-    ui.weatherForm.elements.recommendations.value = (rule.recommendations || []).join(",");
-    ui.weatherForm.elements.temp_min.value = rule.temp_min ?? "";
-    ui.weatherForm.elements.temp_max.value = rule.temp_max ?? "";
-    ui.weatherForm.elements.humidity_min.value = rule.humidity_min ?? "";
-    ui.weatherForm.elements.humidity_max.value = rule.humidity_max ?? "";
-    
-    // Scroll smoothly to form
-    ui.weatherForm.scrollIntoView({ behavior: 'smooth' });
-    return;
-  }
-
-  if (action === "delete-rule") {
-    if (!confirm("Apakah Anda yakin ingin menghapus rule cuaca ini?")) return;
-    try {
-      await api(`/api/weather-config/${key}`, { method: "DELETE" });
-      showToast("Rule cuaca berhasil dihapus.");
-      await loadDashboardData();
-    } catch (error) {
-      showToast(error.message);
-    }
-  }
-});
-
-ui.menuResetBtn.addEventListener("click", resetMenuForm);
-ui.weatherResetBtn.addEventListener("click", resetWeatherForm);
 
 // Dynamic greeting check matching Windows application logic
 function updateGreeting() {
